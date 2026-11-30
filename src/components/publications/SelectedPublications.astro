@@ -1,0 +1,197 @@
+---
+import type { CollectionEntry } from "astro:content";
+import Icon from "$components/Icon.astro";
+import { normalizeVenue } from "$utils/publications";
+
+interface Props {
+	publications: CollectionEntry<"publications">[];
+}
+
+const { publications } = Astro.props;
+const baseUrl = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + "/";
+---
+
+<div class="selected-list">
+	{
+		publications.map(pub => {
+			const href = pub.data.website ?? pub.data.paper ?? pub.data.link;
+			return (
+				<article class="selected-card">
+					<a class="selected-image" href={href} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
+						{pub.data.image ? (
+							<img src={`${baseUrl}${pub.data.image.replace(/^\//, "")}`} alt="" loading="lazy" />
+						) : (
+							<span class="selected-placeholder">{pub.data.year}</span>
+						)}
+					</a>
+					<div class="selected-content">
+						<h3 class="selected-title">
+							{href ? (
+								<a href={href} target="_blank" rel="noopener noreferrer">
+									{pub.data.title}
+								</a>
+							) : (
+								pub.data.title
+							)}
+						</h3>
+						<p class="selected-venue">
+							<strong>{normalizeVenue(pub.data.venue)}</strong> • {pub.data.year}
+						</p>
+						<p class="selected-authors">{pub.data.authors.join(", ")}</p>
+						{(pub.data.paper || pub.data.website || pub.data.code) && (
+							<div class="selected-links">
+								{pub.data.paper && (
+									<a href={pub.data.paper} target="_blank" rel="noopener noreferrer" class="pub-link">
+										<Icon name="lucide:file-text" size={16} />
+										<span>Paper</span>
+									</a>
+								)}
+								{pub.data.website && (
+									<a href={pub.data.website} target="_blank" rel="noopener noreferrer" class="pub-link">
+										<Icon name="lucide:globe" size={16} />
+										<span>Website</span>
+									</a>
+								)}
+								{pub.data.code && (
+									<a href={pub.data.code} target="_blank" rel="noopener noreferrer" class="pub-link">
+										<Icon name="lucide:code" size={16} />
+										<span>Code</span>
+									</a>
+								)}
+							</div>
+						)}
+					</div>
+				</article>
+			);
+		})
+	}
+</div>
+
+<style>
+	.selected-list {
+		display: flex;
+		flex-direction: column;
+		gap: 1.25rem;
+	}
+
+	.selected-card {
+		display: grid;
+		grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+		border: 1px solid var(--shadow-color);
+		border-left: 4px solid #a51c30;
+		border-radius: 8px;
+		overflow: hidden;
+		background: var(--background-color);
+		transition: box-shadow 0.2s ease;
+	}
+
+	.selected-card:hover {
+		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+	}
+
+	.selected-image {
+		display: block;
+		aspect-ratio: 16 / 9;
+		align-self: center;
+		background: var(--block-color);
+	}
+
+	.selected-image img {
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+		display: block;
+	}
+
+	.selected-placeholder {
+		display: flex;
+		width: 100%;
+		height: 100%;
+		align-items: center;
+		justify-content: center;
+		font-size: 2rem;
+		font-weight: bold;
+		color: var(--secondary-color);
+	}
+
+	.selected-content {
+		display: flex;
+		flex-direction: column;
+		gap: 0.6rem;
+		padding: 1.25rem 1.5rem;
+		min-width: 0;
+	}
+
+	.selected-title {
+		margin: 0;
+		font-size: 1.15rem;
+		font-weight: 600;
+		line-height: 1.4;
+		color: var(--primary-color);
+	}
+
+	.selected-title a {
+		color: inherit;
+		text-decoration: underline transparent 0.05em;
+		text-underline-offset: 0.15em;
+		transition: text-decoration-color 0.15s ease;
+	}
+
+	.selected-title a:hover {
+		text-decoration-color: currentColor;
+	}
+
+	.selected-venue {
+		margin: 0;
+		font-size: 0.9rem;
+		color: var(--secondary-color);
+	}
+
+	.selected-authors {
+		margin: 0;
+		font-size: 0.85rem;
+		line-height: 1.5;
+		color: var(--remark-color);
+	}
+
+	.selected-links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		margin-top: auto;
+		padding-top: 0.25rem;
+	}
+
+	.pub-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		padding: 0.35rem 0.85rem;
+		background: var(--block-color);
+		color: #a51c30;
+		text-decoration: none;
+		border-radius: 4px;
+		font-size: 0.85rem;
+		font-weight: 500;
+		transition: background 0.2s ease, transform 0.1s ease;
+	}
+
+	.pub-link:hover {
+		background: var(--shadow-color);
+		transform: scale(1.05);
+	}
+
+	@media (max-width: 768px) {
+		.selected-card {
+			grid-template-columns: 1fr;
+		}
+
+		.selected-content {
+			padding: 1rem;
+		}
+
+		.selected-title {
+			font-size: 1rem;
+		}
+	}
+</style>

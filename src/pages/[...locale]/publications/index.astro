@@ -3,6 +3,7 @@ import { getCollection } from "astro:content";
 import { i18n } from "astro:config/client";
 import Base from "$layouts/Base.astro";
 import Icon from "$components/Icon.astro";
+import { normalizeVenue, selectPublications, sortPublications } from "$utils/publications";
 import i18nit from "$i18n";
 
 export async function getStaticPaths() {
@@ -17,50 +18,14 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_UR
 
 const publications = await getCollection("publications", publication => !publication.data.draft);
 
-// Canonical venue names — maps scraped variants to the display name used everywhere
-const VENUE_CANONICAL: Record<string, string> = {
-	'arXiv': 'arXiv Preprint',
-	'bioRxiv': 'bioRxiv Preprint',
-	'CORL': 'CoRL',
-	'Corl': 'CoRL',
-	'Neurips': 'NeurIPS',
-	'neurips': 'NeurIPS',
-	'CVPR ': 'CVPR',
-};
-
-// Strip trailing year + any qualifier like (Oral)/(Spotlight), then apply canonical map
-function normalizeVenue(raw: string): string {
-	const stripped = raw.replace(/\s+20\d{2}.*$/, '').trim();
-	return VENUE_CANONICAL[stripped] ?? stripped;
-}
-
 const SHOW_AWARDS = false;
 
-// Ordered by actual conference month (descending) within a shared year: NeurIPS (Dec), CoRL (Nov),
-// ICCV/ECCV/CoLM (Oct), ICML (Jul), RSS (Jun/Jul), CVPR (Jun), ICLR (Apr).
-// Used only to break ties when sorting papers from the same year — NOT the filter sidebar order.
-const venueSortPriority = ["arXiv Preprint", "NeurIPS", "CoRL", "ICCV", "ECCV", "CoLM", "ICML", "RSS", "CVPR", "ICLR"];
-
-// Priority venues to show at the top of the filter sidebar (display order, independent of sort order above)
+// Priority venues to show at the top of the filter sidebar (display order, independent of sort order)
 const priorityVenues = ["arXiv Preprint", "NeurIPS", "ICLR", "ICML", "RSS", "CoRL", "CVPR", "ICCV", "ECCV", "CoLM"];
 
-const getVenuePriority = (venue: string) => {
-	const index = venueSortPriority.indexOf(normalizeVenue(venue));
-	return index === -1 ? venueSortPriority.length : index;
-};
-
-// Sort by: year desc → venue priority → venue name → title
-const sortedPublications = publications.sort((a, b) => {
-	if (b.data.year !== a.data.year) return b.data.year - a.data.year;
-	const pa = getVenuePriority(a.data.venue);
-	const pb = getVenuePriority(b.data.venue);
-	if (pa !== pb) return pa - pb;
-	if (pa === venueSortPriority.length) {
-		const vc = normalizeVenue(a.data.venue).localeCompare(normalizeVenue(b.data.venue));
-		if (vc !== 0) return vc;
-	}
-	return a.data.title.localeCompare(b.data.title);
-});
+// Selected lab publications are pinned to the top of the grid in their own order; the rest follow by date
+const selectedPublications = selectPublications(publications);
+const sortedPublications = [...selectedPublications, ...sortPublications(publications.filter(pub => pub.data.selected === undefined))];
 
 // Build deduplicated, normalized venue list for the filter sidebar
 const years = Array.from(new Set(publications.map(pub => pub.data.year))).sort((a, b) => b - a);
@@ -73,14 +38,15 @@ const venues = [...topVenues, ...otherVenues];
 <Base title={t("navigation.publications") || "Publications"} {locale}>
 	<main class="flex flex-col grow">
 		<h1 class="text-3xl font-bold mb-8">Publications</h1>
-		
+
 		<div class="publications-container">
 			<!-- Publications Grid -->
 			<div class="publications-main">
 				<div class="publications-grid">
 					{sortedPublications.map((pub) => (
-						<article class="publication-card" data-year={pub.data.year} data-venue={normalizeVenue(pub.data.venue)}>
+						<article class="publication-card" data-year={pub.data.year} data-venue={normalizeVenue(pub.data.venue)} data-selected={pub.data.selected !== undefined ? "true" : "false"}>
 						<div class="publication-image">
+							{pub.data.selected !== undefined && <span class="selected-badge">Selected</span>}
 							{pub.data.image ? (
 								<img src={`${baseUrl}${pub.data.image.replace(/^\//, '')}`} alt={pub.data.title} loading="lazy" />
 							) : (
@@ -133,6 +99,17 @@ const venues = [...topVenues, ...otherVenues];
 
 			<!-- Sidebar on the right -->
 			<aside class="publications-sidebar">
+				{selectedPublications.length > 0 && (
+					<section class="filter-section">
+						<div class="filter-group">
+							<label class="filter-label">
+								<input type="checkbox" class="filter-checkbox selected-filter" />
+								<span>Selected Lab Publications</span>
+							</label>
+						</div>
+					</section>
+				)}
+
 				<section class="filter-section">
 					<h3>Venue</h3>
 					<div class="filter-group filter-scrollable">
@@ -268,6 +245,30 @@ const venues = [...topVenues, ...otherVenues];
 	.publication-card:hover {
 		transform: translateY(-4px);
 		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+	}
+
+	/* Selected lab publications: same card, crimson outline and a small label */
+	.publication-card[data-selected="true"] {
+		border-color: #A51C30;
+		box-shadow: 0 0 0 1px #A51C30;
+	}
+
+	.publication-card[data-selected="true"]:hover {
+		box-shadow: 0 0 0 1px #A51C30, 0 4px 12px rgba(0, 0, 0, 0.1);
+	}
+
+	.selected-badge {
+		position: absolute;
+		top: 0.6rem;
+		left: 0.6rem;
+		z-index: 1;
+		padding: 0.15rem 0.55rem;
+		background: #A51C30;
+		color: #fff;
+		font-size: 0.75rem;
+		font-weight: 600;
+		letter-spacing: 0.02em;
+		border-radius: 4px;
 	}
 
 	.publication-image {
@@ -419,11 +420,13 @@ const venues = [...topVenues, ...otherVenues];
 	function applyFilters() {
 		const checkedVenues = Array.from(document.querySelectorAll<HTMLInputElement>('.venue-filter:checked')).map(el => el.dataset.value!);
 		const checkedYears = Array.from(document.querySelectorAll<HTMLInputElement>('.year-filter:checked')).map(el => el.dataset.value!);
+		const selectedOnly = document.querySelector<HTMLInputElement>('.selected-filter')?.checked ?? false;
 
 		for (const card of cards) {
 			const venueMatch = checkedVenues.length === 0 || checkedVenues.includes(card.dataset.venue!);
 			const yearMatch = checkedYears.length === 0 || checkedYears.includes(card.dataset.year!);
-			card.style.display = venueMatch && yearMatch ? '' : 'none';
+			const selectedMatch = !selectedOnly || card.dataset.selected === 'true';
+			card.style.display = venueMatch && yearMatch && selectedMatch ? '' : 'none';
 		}
 	}
 

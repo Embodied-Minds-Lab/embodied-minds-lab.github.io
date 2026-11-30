@@ -5,6 +5,8 @@ import { getRelativeLocaleUrl } from "astro:i18n";
 import Base from "$layouts/Base.astro";
 import config from "$config";
 import { people } from "$data/people";
+import SelectedPublications from "$components/publications/SelectedPublications.astro";
+import { selectPublications } from "$utils/publications";
 
 export async function getStaticPaths() {
 	// Create path for each locale, omitting default locale from URL
@@ -30,6 +32,8 @@ const { Content } = preface ? await render(preface) : ({} as any);
 
 // Filter people with images for the grid
 const peopleWithImages = people.filter(person => person.image);
+
+const selectedPublications = selectPublications(await getCollection("publications", pub => !pub.data.draft));
 ---
 
 {/* No `title` prop: the homepage <title> should be just the lab name, not "Home | …". */}
@@ -59,10 +63,47 @@ const peopleWithImages = people.filter(person => person.image);
 			)
 		}
 
+		{
+			selectedPublications.length > 0 && (
+				<section class="home-selected">
+					<h2 class="home-heading">Selected Lab Publications</h2>
+					<SelectedPublications publications={selectedPublications} />
+					<a class="all-pubs-link" href={getRelativeLocaleUrl(locale, "/publications")}>All publications →</a>
+				</section>
+			)
+		}
 	</main>
 </Base>
 
 <style>
+	.home-selected {
+		display: flex;
+		flex-direction: column;
+		gap: 1.25rem;
+	}
+
+	/* Matches the markdown h2 used for "News and Events" above */
+	.home-heading {
+		align-self: flex-start;
+		margin: 0;
+		padding-bottom: 0.2rem;
+		border-bottom: 2px solid;
+		color: var(--primary-color);
+	}
+
+	.all-pubs-link {
+		align-self: flex-end;
+		color: #a51c30;
+		font-weight: 500;
+		text-decoration: underline transparent 0.05em;
+		text-underline-offset: 0.15em;
+		transition: text-decoration-color 0.15s ease;
+	}
+
+	.all-pubs-link:hover {
+		text-decoration-color: currentColor;
+	}
+
 	.people-grid-home {
 		display: flex;
 		flex-wrap: wrap;

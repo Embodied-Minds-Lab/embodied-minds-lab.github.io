@@ -44,6 +44,9 @@ const publications = defineCollection({
         link: z.string().url().optional(),
         doi: z.string().optional(),
         tags: z.array(z.string()).optional(),
+        // Signature works shown under "Selected Lab Publications" on the homepage and Publications page.
+        // The number sets the display order: 1 is shown first.
+        selected: z.number().int().positive().optional(),
         draft: z.boolean().default(false)
     })
 });
