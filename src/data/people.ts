@@ -28,6 +28,20 @@ export const people = [
 		}
 	},
 	{
+		name: "Michal Balcerak",
+		position: "Kempner Research Fellow",
+		image: "/people/michal.jpg",
+		bio: "Michal is a postdoctoral research fellow at Harvard University’s Kempner Institute, where his mentors are Yilun Du and Sham Kakade. He earned his PhD in Computer Science from the University of Zurich, where he was advised by Bjoern Menze. He also holds an MSc in Physics from the University of Göttingen.",
+		research: "Michal studies how the geometry of learned representations and energy landscapes shapes sampling and optimization.",
+		links: {
+			website: "https://michalbalcerak.ai/",
+			email: "michal_balcerak@harvard.edu",
+			twitter: "https://x.com/X_MichalB",
+			scholar: "https://scholar.google.com/citations?hl=en&user=xNOcwM4AAAAJ",
+			github: "https://github.com/m1balcerak"
+		}
+	},
+	{
 		name: "Haonan Chen",
 		position: "Postdoc",
 		image: "/people/haonan.jpg",
@@ -145,6 +159,20 @@ export const people = [
 		}
 	},
 	{
+		name: "Runhan Huang",
+		position: "PhD Student",
+		image: "/people/runhan.jpg",
+		bio: "Runhan Huang is a Ph.D. student in computer science at Harvard University, advised by Prof. Yilun Du. He earned his bachelor’s degree in computer science from Tsinghua University (Yao Class) in 2026 and worked under the supervision of Prof. Hang Zhao.",
+		research: "Runhan Huang’s research interests center on robotics, foundation models, and AI agents. His goal is to develop robotic systems that can interact robustly and plan effectively in real-world environments, achieving generalizable and adaptable behaviors.",
+		links: {
+			website: "https://hrh6666.github.io/",
+			email: "rhuang1@g.harvard.edu",
+			twitter: "https://x.com/RunhanH?s=21",
+			scholar: "https://scholar.google.com/citations?user=7N0VoNsAAAAJ&hl=en",
+			github: "https://github.com/hrh6666"
+		}
+	},
+	{
 		name: "Weirui Ye",
 		position: "MIT Postdoc",
 		image: "/people/weirui.jpg",
@@ -181,6 +209,19 @@ export const people = [
 			twitter: "https://x.com/Haoyu_Xiong_",
 			scholar: "https://scholar.google.com/citations?user=iGfCCEYAAAAJ&hl=en&oi=ao",
 			github: "https://github.com/haoyu-x"
+		}
+	},
+	{
+		name: "Fuming Yang",
+		position: "MIT PhD Student",
+		image: "/people/fuming.jpg",
+		bio: "Fuming Yang is a first-year rotating PhD student at MIT.",
+		research: "He is interested in human-level continual learning and multi-agent collaboration.",
+		links: {
+			website: "https://fumingyang-felix.github.io/",
+			email: "fumingy@mit.edu",
+			twitter: "https://x.com/FumingY11",
+			scholar: "https://scholar.google.com/citations?user=cAmj6rQAAAAJ&hl=en",
 		}
 	},
 	// Post-bacc
