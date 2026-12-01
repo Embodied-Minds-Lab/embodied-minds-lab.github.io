@@ -19,6 +19,7 @@ A record of everyone who has been listed on the People page, including former me
 | Hang Le | PhD Student | | https://kempnerinstitute.harvard.edu/people/our-people/hang-le/ |
 | Aayush Karan | PhD Student | akaran1@g.harvard.edu | https://aakaran.github.io/ |
 | Runhan Huang | PhD Student (previously Visiting Researcher) | rhuang1@g.harvard.edu | https://hrh6666.github.io/ |
+| Amish Sethi | PhD Student | amishsethi@g.harvard.edu | https://amishsethi.github.io/ |
 | Weirui Ye | MIT Postdoc | ywr@csail.mit.edu | https://yewr.github.io/ |
 | Zhiyi Li | MIT PhD Student | zhiyi24@mit.edu | |
 | Haoyu Xiong | MIT PhD Student | haoyux2@mit.edu | https://haoyu-x.github.io/ |

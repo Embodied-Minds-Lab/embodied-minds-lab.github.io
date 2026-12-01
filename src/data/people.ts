@@ -31,7 +31,7 @@ export const people = [
 		name: "Michal Balcerak",
 		position: "Kempner Research Fellow",
 		image: "/people/michal.jpg",
-		bio: "Michal is a postdoctoral research fellow at Harvard University’s Kempner Institute, where his mentors are Yilun Du and Sham Kakade. He earned his PhD in Computer Science from the University of Zurich, where he was advised by Bjoern Menze. He also holds an MSc in Physics from the University of Göttingen.",
+		bio: "Michal Balcerak is a postdoctoral research fellow at Harvard University's Kempner Institute, where he works with Yilun Du. He earned his PhD in Computer Science from the University of Zurich, where he was advised by Bjoern Menze. He also holds an MSc in Physics from the University of Göttingen.",
 		research: "Michal studies how the geometry of learned representations and energy landscapes shapes sampling and optimization.",
 		links: {
 			website: "https://michalbalcerak.ai/",
@@ -162,14 +162,28 @@ export const people = [
 		name: "Runhan Huang",
 		position: "PhD Student",
 		image: "/people/runhan.jpg",
-		bio: "Runhan Huang is a Ph.D. student in computer science at Harvard University, advised by Prof. Yilun Du. He earned his bachelor’s degree in computer science from Tsinghua University (Yao Class) in 2026 and worked under the supervision of Prof. Hang Zhao.",
-		research: "Runhan Huang’s research interests center on robotics, foundation models, and AI agents. His goal is to develop robotic systems that can interact robustly and plan effectively in real-world environments, achieving generalizable and adaptable behaviors.",
+		bio: "Runhan Huang is a Ph.D. student in computer science at Harvard University, advised by Prof. Yilun Du. He earned his bachelor's degree in computer science from Tsinghua University (Yao Class) in 2026 and worked under the supervision of Prof. Hang Zhao.",
+		research: "Runhan Huang's research interests center on robotics, foundation models, and AI agents. His goal is to develop robotic systems that can interact robustly and plan effectively in real-world environments, achieving generalizable and adaptable behaviors.",
 		links: {
 			website: "https://hrh6666.github.io/",
 			email: "rhuang1@g.harvard.edu",
 			twitter: "https://x.com/RunhanH?s=21",
 			scholar: "https://scholar.google.com/citations?user=7N0VoNsAAAAJ&hl=en",
 			github: "https://github.com/hrh6666"
+		}
+	},
+	{
+		name: "Amish Sethi",
+		position: "PhD Student",
+		image: "/people/amish.jpg",
+		bio: "Amish Sethi is a PhD student in Computer Science at Harvard University, co-advised by Yilun Du and Heng Yang. He is supported by the Kempner Institute Graduate Fellowship and the NSF Graduate Research Fellowship. Before Harvard, he earned a BSE in Computer Science from the University of Pennsylvania.",
+		research: "Amish's research interests include robot learning and world models. He's interested in how robots and robotic agents can actively use models of the physical world to reason about their actions, adapt to unfamiliar situations, and operate safely.",
+		links: {
+			website: "https://amishsethi.github.io/",
+			email: "amishsethi@g.harvard.edu",
+			twitter: "https://x.com/amish_sethi04",
+			scholar: "https://scholar.google.com/citations?user=g17tgp4AAAAJ",
+			github: "https://github.com/AmishSethi"
 		}
 	},
 	{
