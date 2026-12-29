@@ -16,6 +16,10 @@ export async function getStaticPaths() {
 
 const { locale = i18n!.defaultLocale } = Astro.params;
 const papers = await getLabPapers(locale);
+const sections = [
+	{ id: "selected-research", title: "Selected Research", entries: papers.filter(paper => paper.selected) },
+	{ id: "other-publications", title: "All Other Publications", entries: papers.filter(paper => !paper.selected) }
+].filter(section => section.entries.length);
 const years = [...new Set(papers.map(paper => paper.year))].sort((a, b) => b - a);
 const modes = ["All", "Selected", "Conferences", "Preprints", "Other"];
 const priority = ["ICLR", "NeurIPS", "CoRL", "ICML", "RSS", "CVPR", "ICCV", "ECCV", "CoLM", "ICRA", "IROS", "ACL", "Findings of EMNLP", "ISPASS", "RA-L", "Tutorial", "Technical Report", "arXiv"];
@@ -84,46 +88,51 @@ function resources(paper: LabPaper) {
 			</aside>
 			<div class="publications-main">
 				<p class="empty" hidden>No papers match these filters.</p>
-				<div class="publications-grid">
-					{papers.map((paper, index) => (
-						<article class="publication-card" data-year={paper.year} data-kind={paper.kind}
-							aria-label={paper.selected ? "Selected publication" : undefined}
-							data-venue={paper.venue} data-pick={paper.selected} data-terms={paper.searchTerms}>
-							{hasMedia(paper) && (
-								<div class="publication-image">
-									<ResearchMedia {paper} priority={index === 0} />
-								</div>
-							)}
-							<div class="publication-content">
-								<h3 class="publication-title">
-									<a href={paper.website || paper.paper} target="_blank" rel="noopener noreferrer">{paper.title}</a>
-								</h3>
-								<p class="publication-venue">
-									<span><strong>{paper.venue}</strong> • {paper.year}{paper.track && " · " + paper.track}</span>
-									{paper.award && <span class="award">{paper.award}</span>}
-								</p>
-								{paper.question && <p class="research-q">{paper.question}</p>}
-								{paper.authors.length > 7 ? (
-									<details class="byline">
-										<summary>
-											<span class="short-list">{paper.authors.slice(0, 4).join(", ")} <span>+ {paper.authors.length - 4} authors</span></span>
-											<span class="shrink-list">Show fewer authors −</span>
-										</summary>
-										<div>{paper.authors.join(", ")}</div>
-									</details>
-								) : <div class="byline">{paper.authors.join(", ")}</div>}
-								<div class="pub-links">
-									{resources(paper).map(({ url, label, icon }) => (
-										<a href={url} class="pub-link" target="_blank" rel="noopener noreferrer">
-											{icon && <Icon name={icon} size={15} aria-hidden="true" />}
-											<span>{label}</span>
-										</a>
-									))}
-								</div>
-							</div>
-						</article>
-					))}
-				</div>
+				{sections.map(({ id, title, entries }) => (
+					<section class="publication-section" aria-labelledby={id}>
+						<h3 class="publication-section-title" id={id}>{title}</h3>
+						<div class="publications-grid">
+							{entries.map(paper => (
+								<article class="publication-card" data-year={paper.year} data-kind={paper.kind}
+									aria-label={paper.selected ? "Selected publication" : undefined}
+									data-venue={paper.venue} data-pick={paper.selected} data-terms={paper.searchTerms}>
+									{hasMedia(paper) && (
+										<div class="publication-image">
+											<ResearchMedia {paper} priority={paper === papers[0]} />
+										</div>
+									)}
+									<div class="publication-content">
+										<h4 class="publication-title">
+											<a href={paper.website || paper.paper} target="_blank" rel="noopener noreferrer">{paper.title}</a>
+										</h4>
+										<p class="publication-venue">
+											<span><strong>{paper.venue}</strong> • {paper.year}{paper.track && " · " + paper.track}</span>
+											{paper.award && <span class="award">{paper.award}</span>}
+										</p>
+										{paper.question && <p class="research-q">{paper.question}</p>}
+										{paper.authors.length > 7 ? (
+											<details class="byline">
+												<summary>
+													<span class="short-list">{paper.authors.slice(0, 4).join(", ")} <span>+ {paper.authors.length - 4} authors</span></span>
+													<span class="shrink-list">Show fewer authors −</span>
+												</summary>
+												<div>{paper.authors.join(", ")}</div>
+											</details>
+										) : <div class="byline">{paper.authors.join(", ")}</div>}
+										<div class="pub-links">
+											{resources(paper).map(({ url, label, icon }) => (
+												<a href={url} class="pub-link" target="_blank" rel="noopener noreferrer">
+													{icon && <Icon name={icon} size={15} aria-hidden="true" />}
+													<span>{label}</span>
+												</a>
+											))}
+										</div>
+									</div>
+								</article>
+							))}
+						</div>
+					</section>
+				))}
 			</div>
 		</div>
 		<div class="cat-foot">
@@ -143,6 +152,7 @@ function resources(paper: LabPaper) {
 	const reset = catalog.querySelector<HTMLButtonElement>("#pub-reset")!;
 	const empty = catalog.querySelector<HTMLElement>(".empty")!;
 	const buttons = catalog.querySelectorAll<HTMLButtonElement>(".modes button");
+	const sections = catalog.querySelectorAll<HTMLElement>(".publication-section");
 
 	function fold(value: string) {
 		return value.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
@@ -153,7 +163,7 @@ function resources(paper: LabPaper) {
 		entry,
 		text: fold([
 			entry.dataset.terms, entry.dataset.venue, entry.dataset.year,
-			entry.querySelector("h3")!.textContent,
+			entry.querySelector(".publication-title")!.textContent,
 			entry.querySelector(".byline > div, div.byline")!.textContent,
 		].join(" ")),
 	}));
@@ -175,6 +185,9 @@ function resources(paper: LabPaper) {
 				words.every(word => word.length <= 3 ? (" " + text).includes(" " + word) : text.includes(word));
 			if (entry.hidden === visible) entry.hidden = !visible;
 			if (visible) count++;
+		}
+		for (const section of sections) {
+			section.hidden = !section.querySelector(".publication-card:not([hidden])");
 		}
 		buttons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.mode === mode)));
 		output.textContent = (active ? count + " of " + papers.length : papers.length) + " publications";
