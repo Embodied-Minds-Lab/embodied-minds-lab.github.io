@@ -4,7 +4,7 @@ type Publication = CollectionEntry<"publications">["data"];
 
 export type LabPaper = Pick<Publication,
 	"title" | "authors" | "venue" | "year" | "award" | "track" | "website" |
-	"code" | "codeLabel" | "post" | "blog" | "selected" | "question" | "featuredTitle" | "featuredPdf"
+	"code" | "codeLabel" | "post" | "blog" | "selected" | "question" | "featuredTitle" | "featuredPdf" | "image" | "imageAlt"
 > & {
 	id: string;
 	paper: string;
@@ -45,6 +45,7 @@ export async function getLabPapers(locale: string): Promise<LabPaper[]> {
 			venue === "arXiv" ? "arXiv preprint" : venue
 		].filter(Boolean).join(" ");
 		papers.push({
+			image: data.image, imageAlt: data.imageAlt,
 			featuredTitle: data.featuredTitle, featuredPdf: data.featuredPdf,
 			id: id.slice(locale.length + 1), title, authors, venue, year, award, track,
 			paper, website, code, codeLabel, post, blog, selected, question, kind, searchTerms

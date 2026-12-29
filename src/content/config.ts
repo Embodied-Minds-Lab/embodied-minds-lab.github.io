@@ -39,6 +39,7 @@ const publications = defineCollection({
         track: z.string().optional(),
         award: z.string().optional(),
         image: z.string().optional(),
+        imageAlt: z.string().optional(),
         paper: z.string().url().optional(),
         website: z.string().url().optional(),
         code: z.string().url().optional(),

@@ -69,6 +69,7 @@
 		"remark-ins": "^1.2.1",
 		"remark-math": "^6.0.0",
 		"remark-ruby-directive": "^0.3.0",
+		"sharp": "0.34.3",
 		"shiki": "^3.13.0",
 		"svelte": "^5.39.8",
 		"typescript": "^5.9.3",

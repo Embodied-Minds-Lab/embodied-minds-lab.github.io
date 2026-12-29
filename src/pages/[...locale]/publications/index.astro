@@ -1,6 +1,7 @@
 ---
 import { i18n } from "astro:config/client";
 import { getRelativeLocaleUrl } from "astro:i18n";
+import { Icon } from "astro-icon/components";
 import Base from "$layouts/Base.astro";
 import ResearchMedia from "$components/ResearchMedia.astro";
 import MediaControls from "$components/MediaControls.astro";
@@ -15,12 +16,9 @@ export async function getStaticPaths() {
 
 const { locale = i18n!.defaultLocale } = Astro.params;
 const papers = await getLabPapers(locale);
-const byYear = new Map<number, LabPaper[]>();
-for (const paper of papers) {
-	if (!byYear.has(paper.year)) byYear.set(paper.year, []);
-	byYear.get(paper.year)!.push(paper);
-}
-
+const years = [...new Set(papers.map(paper => paper.year))];
+// As on the original grid, pin featured papers, then keep catalog order.
+papers.sort((a, b) => (a.selected ?? Number.MAX_SAFE_INTEGER) - (b.selected ?? Number.MAX_SAFE_INTEGER));
 const modes = ["All", "Selected", "Conferences", "Preprints", "Other", "Videos"];
 const priority = ["ICLR", "NeurIPS", "CoRL", "ICML", "RSS", "CVPR", "ICCV", "ECCV", "CoLM", "ICRA", "IROS", "ACL", "Findings of EMNLP", "ISPASS", "RA-L", "Tutorial", "Technical Report", "arXiv"];
 const available = new Set(papers.map(paper => paper.venue));
@@ -28,11 +26,11 @@ const venues = [...priority.filter(venue => available.delete(venue)), ...Array.f
 
 function resources(paper: LabPaper) {
 	return [
-		{ url: paper.paper, label: "Paper" },
-		{ url: paper.website, label: "Project" },
-		{ url: paper.blog, label: "Blog" },
-		{ url: paper.code, label: paper.codeLabel || "Code" },
-		{ url: paper.post, label: "Post on X" }
+		{ url: paper.paper, label: "Paper", icon: "lucide:file-text" },
+		{ url: paper.website, label: "Project", icon: "lucide:globe" },
+		{ url: paper.blog, label: "Blog", icon: undefined },
+		{ url: paper.code, label: paper.codeLabel || "Code", icon: "lucide:code" },
+		{ url: paper.post, label: "Post on X", icon: undefined }
 	].filter(link => link.url);
 }
 ---
@@ -59,63 +57,76 @@ function resources(paper: LabPaper) {
 					<button type="button" data-mode={label.toLowerCase()} aria-pressed={label === "All"}>{label}</button>
 				))}
 			</div>
-			<div class="limits">
-				<select id="pub-year" aria-label="Year">
-					<option value="">All years</option>
-					{Array.from(byYear.keys()).map(year => <option value={year}>{year}</option>)}
-				</select>
-				<select id="pub-venue" aria-label="Venue">
-					<option value="">All venues</option>
-					{venues.map(venue => <option value={venue}>{venue}</option>)}
-				</select>
+			<div class="results">
+				<output aria-live="polite">{papers.length} publications</output>
+				<button type="button" id="pub-reset" hidden>Clear filters</button>
 			</div>
 		</div>
-		<div class="results">
-			<output aria-live="polite">{papers.length} publications</output>
-			<button type="button" id="pub-reset" hidden>Clear filters</button>
-		</div>
-		<div class="empty" hidden>No papers match these filters.</div>
-
-		{Array.from(byYear, ([year, group]) => (
-			<section class="catyear">
-				<h3>{year} <span>{group.length} {group.length === 1 ? "paper" : "papers"}</span></h3>
-				{group.map(paper => {
-					const media = hasMedia(paper);
-					return (
-						<article class:list={["entry", { "has-media": media }]} data-year={year} data-kind={paper.kind}
+		<div class="publications-container">
+			<aside class="publications-sidebar" aria-label="Filter publications">
+				<button type="button" class="filter-toggle" aria-expanded="false" aria-controls="paper-filters">
+					<span>Venue and year</span><span aria-hidden="true">▾</span>
+				</button>
+				<div id="paper-filters">
+					{[{ name: "Venue", values: venues }, { name: "Year", values: years }].map(group => (
+						<fieldset>
+							<legend>{group.name}</legend>
+							<div class="filter-group">
+								{group.values.map(value => (
+									<label>
+										<input type="checkbox" name={group.name} value={value} />
+										<span>{value}</span>
+									</label>
+								))}
+							</div>
+						</fieldset>
+					))}
+				</div>
+			</aside>
+			<div class="publications-main">
+				<p class="empty" hidden>No papers match these filters.</p>
+				<div class="publications-grid">
+					{papers.map((paper, index) => (
+						<article class="publication-card" data-year={paper.year} data-kind={paper.kind}
 							data-venue={paper.venue} data-pick={paper.selected} data-terms={paper.searchTerms}>
-							{media && <ResearchMedia {paper} />}
-							<div class="entry-info">
-								<div class="pub-venue">
-									{paper.venue === "arXiv" ? "arXiv preprint" : paper.venue}
-									{paper.track && <small>{paper.track}</small>}
-									{paper.award && <small>{paper.award}</small>}
-									{paper.selected !== undefined && <small class="pick">Selected</small>}
+							{hasMedia(paper) && (
+								<div class="publication-image">
+									<ResearchMedia {paper} priority={index === 0} />
 								</div>
-								<div>
-									<h4><a href={paper.website || paper.paper} target="_blank" rel="noopener noreferrer">{paper.title}</a></h4>
-									{paper.question && <p class="research-q">{paper.question}</p>}
-									{paper.authors.length > 7 ? (
-										<details class="byline">
-											<summary>
-												<span class="short-list">{paper.authors.slice(0, 4).join(", ")} <span>+ {paper.authors.length - 4} authors</span></span>
-												<span class="shrink-list">Show fewer authors −</span>
-											</summary>
-											<div>{paper.authors.join(", ")}</div>
-										</details>
-									) : <div class="byline">{paper.authors.join(", ")}</div>}
-									<div class="pub-links">
-										{resources(paper).map(({ url, label }) => (
-											<a href={url} target="_blank" rel="noopener noreferrer">{label}</a>
-										))}
-									</div>
+							)}
+							<div class="publication-content">
+								<h3 class="publication-title">
+									<a href={paper.website || paper.paper} target="_blank" rel="noopener noreferrer">{paper.title}</a>
+								</h3>
+								<p class="publication-venue">
+									<span><strong>{paper.venue}</strong> • {paper.year}{paper.track && " · " + paper.track}</span>
+									{paper.award && <span class="award">{paper.award}</span>}
+									{paper.selected && <span class="selected-badge">Selected</span>}
+								</p>
+								{paper.question && <p class="research-q">{paper.question}</p>}
+								{paper.authors.length > 7 ? (
+									<details class="byline">
+										<summary>
+											<span class="short-list">{paper.authors.slice(0, 4).join(", ")} <span>+ {paper.authors.length - 4} authors</span></span>
+											<span class="shrink-list">Show fewer authors −</span>
+										</summary>
+										<div>{paper.authors.join(", ")}</div>
+									</details>
+								) : <div class="byline">{paper.authors.join(", ")}</div>}
+								<div class="pub-links">
+									{resources(paper).map(({ url, label, icon }) => (
+										<a href={url} class="pub-link" target="_blank" rel="noopener noreferrer">
+											{icon && <Icon name={icon} size={15} aria-hidden="true" />}
+											<span>{label}</span>
+										</a>
+									))}
 								</div>
 							</div>
 						</article>
-					);
-				})}
-			</section>
-		))}
+					))}
+				</div>
+			</div>
+		</div>
 		<div class="cat-foot">
 			<a href={getRelativeLocaleUrl(locale)}>Back to the lab homepage</a>
 		</div>
@@ -126,8 +137,9 @@ function resources(paper: LabPaper) {
 <script>
 	const catalog = document.querySelector<HTMLElement>("#publications")!;
 	const query = catalog.querySelector<HTMLInputElement>(".find-box input")!;
-	const year = catalog.querySelector<HTMLSelectElement>("#pub-year")!;
-	const venue = catalog.querySelector<HTMLSelectElement>("#pub-venue")!;
+	const filters = catalog.querySelector<HTMLElement>("#paper-filters")!;
+	const toggle = catalog.querySelector<HTMLButtonElement>(".filter-toggle")!;
+	const checks = [...filters.querySelectorAll<HTMLInputElement>("input")];
 	const output = catalog.querySelector("output")!;
 	const reset = catalog.querySelector<HTMLButtonElement>("#pub-reset")!;
 	const empty = catalog.querySelector<HTMLElement>(".empty")!;
@@ -138,59 +150,54 @@ function resources(paper: LabPaper) {
 	}
 
 	// Index the rendered text once. The original names remain searchable in collapsed bylines.
-	const groups = Array.from(catalog.querySelectorAll<HTMLElement>(".catyear"), section => ({
-		section,
-		count: section.querySelector("h3 span")!,
-		items: Array.from(section.querySelectorAll<HTMLElement>(".entry"), entry => ({
-			entry,
-			video: !!entry.querySelector('.clip[data-type="video"]'),
-			text: fold([
-				entry.dataset.terms, entry.dataset.venue, entry.dataset.year,
-				entry.querySelector("h4")!.textContent,
-				entry.querySelector(".byline > div, div.byline")!.textContent,
-			].join(" ")),
-		})),
+	const papers = Array.from(catalog.querySelectorAll<HTMLElement>(".publication-card"), entry => ({
+		entry,
+		video: !!entry.querySelector('.clip[data-type="video"]'),
+		text: fold([
+			entry.dataset.terms, entry.dataset.venue, entry.dataset.year,
+			entry.querySelector("h3")!.textContent,
+			entry.querySelector(".byline > div, div.byline")!.textContent,
+		].join(" ")),
 	}));
-	const total = groups.reduce((sum, group) => sum + group.items.length, 0);
 	let mode = "all";
 
 	function filter() {
 		const words = fold(query.value).split(" ").filter(Boolean);
-		const active = mode !== "all" || !!(words.length || year.value || venue.value);
+		const checked = (name: string) => checks.filter(el => el.name === name && el.checked).map(el => el.value);
+		const years = checked("Year");
+		const venues = checked("Venue");
+		const active = mode !== "all" || !!(words.length || years.length || venues.length);
 		let count = 0;
-		for (const group of groups) {
-			let matches = 0;
-			for (const { entry, video, text } of group.items) {
-				const data = entry.dataset;
-				const typeMatches = mode === "all" || mode === data.kind ||
-					(mode === "videos" && video) || (mode === "selected" && !!data.pick);
-				const visible = typeMatches && (!year.value || year.value === data.year) &&
-					(!venue.value || venue.value === data.venue) && words.every(word => word.length <= 3 ? (" " + text).includes(" " + word) : text.includes(word));
-				if (entry.hidden === visible) entry.hidden = !visible;
-				if (visible) matches++;
-			}
-			group.section.hidden = matches === 0;
-			group.count.textContent = matches === 1 ? "1 paper" : matches + " papers";
-			count += matches;
+		for (const { entry, video, text } of papers) {
+			const data = entry.dataset;
+			const typeMatches = mode === "all" || mode === data.kind ||
+				(mode === "videos" && video) || (mode === "selected" && !!data.pick);
+			const visible = typeMatches && (!years.length || years.includes(data.year!)) &&
+				(!venues.length || venues.includes(data.venue!)) &&
+				words.every(word => word.length <= 3 ? (" " + text).includes(" " + word) : text.includes(word));
+			if (entry.hidden === visible) entry.hidden = !visible;
+			if (visible) count++;
 		}
-
 		buttons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.mode === mode)));
-		catalog.classList.toggle("show-picked", mode === "selected");
-		output.textContent = (active ? count + " of " + total : total) + " publications";
+		output.textContent = (active ? count + " of " + papers.length : papers.length) + " publications";
+		toggle.querySelector("span")!.textContent = [...venues, ...years].join(", ") || "Venue and year";
 		reset.hidden = !active;
 		empty.hidden = count !== 0;
 	}
 
+	toggle.addEventListener("click", () => {
+		toggle.setAttribute("aria-expanded", String(toggle.getAttribute("aria-expanded") !== "true"));
+	});
 	buttons.forEach(button => button.addEventListener("click", () => {
 		mode = button.dataset.mode!;
 		filter();
 	}));
 	query.addEventListener("input", filter);
-	year.addEventListener("change", filter);
-	venue.addEventListener("change", filter);
+	filters.addEventListener("change", filter);
 	reset.addEventListener("click", () => {
 		mode = "all";
-		query.value = year.value = venue.value = "";
+		query.value = "";
+		checks.forEach(el => el.checked = false);
 		filter();
 		query.focus({ preventScroll: true });
 	});

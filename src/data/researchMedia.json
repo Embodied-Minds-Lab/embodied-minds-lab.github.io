@@ -279,5 +279,12 @@
     "poster": "/research/2510.07670.jpg",
     "width": 424,
     "height": 244
+  },
+  "https://arxiv.org/abs/2609.28654": {
+    "type": "video",
+    "src": "/research/object-permanence.mp4",
+    "poster": "/research/object-permanence.jpg",
+    "width": 960,
+    "height": 540
   }
 }
