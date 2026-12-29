@@ -26,15 +26,6 @@
     "alt": "Blue fluid particles splash around a red block in a 2,160-particle BoxBath simulation.",
     "source": "/research/compositional-physics.gif"
   },
-  "https://arxiv.org/abs/2510.14901": {
-    "type": "video",
-    "src": "/research/reasoning-with-sampling-demo.mp4",
-    "poster": "/research/reasoning-with-sampling-demo.jpg",
-    "width": 840,
-    "height": 600,
-    "alt": "Resampling revises a model’s answer to a question about the area of a square, replacing an incorrect sum with multiplication.",
-    "source": "https://aakaran.github.io/reasoning_with_sampling/teaser.html"
-  },
   "https://arxiv.org/abs/2505.23614": {
     "type": "video",
     "src": "/research/2505.23614.mp4",

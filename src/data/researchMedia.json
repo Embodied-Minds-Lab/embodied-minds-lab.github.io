@@ -36,11 +36,13 @@
     "height": 600
   },
   "https://arxiv.org/abs/2510.14901": {
-    "type": "figure",
-    "src": "/research/reasoning-with-sampling.jpg",
-    "alt": "Accuracy for the base model, GRPO and training-free sampling on MATH500, HumanEval, GPQA and AlpacaEval 2.0.",
-    "width": 960,
-    "height": 521
+    "type": "video",
+    "src": "/research/reasoning-with-sampling-demo.mp4",
+    "poster": "/research/reasoning-with-sampling-demo.jpg",
+    "width": 840,
+    "height": 600,
+    "alt": "Resampling revises a model’s answer to a question about the area of a square, replacing an incorrect sum with multiplication.",
+    "source": "https://aakaran.github.io/reasoning_with_sampling/teaser.html"
   },
   "https://arxiv.org/abs/2604.06168": {
     "type": "video",
