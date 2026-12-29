@@ -17,8 +17,8 @@ export async function getStaticPaths() {
 const { locale = i18n!.defaultLocale } = Astro.params;
 const papers = await getLabPapers(locale);
 const sections = [
-	{ id: "selected-research", title: "Selected Research", entries: papers.filter(paper => paper.selected) },
-	{ id: "other-publications", title: "All Other Publications", entries: papers.filter(paper => !paper.selected) }
+	{ id: "selected-research", title: "Highlighted Research", entries: papers.filter(paper => paper.selected) },
+	{ id: "other-publications", title: "Publications", entries: papers.filter(paper => !paper.selected) }
 ].filter(section => section.entries.length);
 const years = [...new Set(papers.map(paper => paper.year))].sort((a, b) => b - a);
 const modes = ["All", "Selected", "Conferences", "Preprints", "Other"];
