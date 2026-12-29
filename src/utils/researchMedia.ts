@@ -1,7 +1,7 @@
 import media from "$data/researchMedia.json";
 import type { LabPaper } from "$utils/labPapers";
 
-type Media = {
+export type Media = {
 	type: string;
 	src: string;
 	poster?: string;

@@ -7,7 +7,8 @@ import ResearchMedia from "$components/ResearchMedia.astro";
 import MediaControls from "$components/MediaControls.astro";
 import MediaViewer from "$components/MediaViewer.astro";
 import { getLabPapers, type LabPaper } from "$utils/labPapers";
-import { hasMedia } from "$utils/researchMedia";
+import { getMedia, hasMedia, type Media } from "$utils/researchMedia";
+import gridVideos from "$data/gridVideos.json";
 import "$styles/catalog.css";
 
 export async function getStaticPaths() {
@@ -16,6 +17,7 @@ export async function getStaticPaths() {
 
 const { locale = i18n!.defaultLocale } = Astro.params;
 const papers = await getLabPapers(locale);
+const videos: Record<string, Media> = gridVideos;
 const years = [...new Set(papers.map(paper => paper.year))];
 // As on the original grid, pin featured papers, then keep catalog order.
 papers.sort((a, b) => (a.selected ?? Number.MAX_SAFE_INTEGER) - (b.selected ?? Number.MAX_SAFE_INTEGER));
@@ -25,9 +27,11 @@ const available = new Set(papers.map(paper => paper.venue));
 const venues = [...priority.filter(venue => available.delete(venue)), ...Array.from(available).sort()];
 
 function resources(paper: LabPaper) {
+	const original = videos[paper.paper] && hasMedia(paper) ? getMedia(paper) : undefined;
 	return [
 		{ url: paper.paper, label: "Paper", icon: "lucide:file-text" },
 		{ url: paper.website, label: "Project", icon: "lucide:globe" },
+		{ url: original?.type === "figure" ? original.src : undefined, label: "Figure", icon: undefined },
 		{ url: paper.blog, label: "Blog", icon: undefined },
 		{ url: paper.code, label: paper.codeLabel || "Code", icon: "lucide:code" },
 		{ url: paper.post, label: "Post on X", icon: undefined }
@@ -89,9 +93,9 @@ function resources(paper: LabPaper) {
 					{papers.map((paper, index) => (
 						<article class="publication-card" data-year={paper.year} data-kind={paper.kind}
 							data-venue={paper.venue} data-pick={paper.selected} data-terms={paper.searchTerms}>
-							{hasMedia(paper) && (
+							{(videos[paper.paper] || hasMedia(paper)) && (
 								<div class="publication-image">
-									<ResearchMedia {paper} priority={index === 0} />
+									<ResearchMedia {paper} media={videos[paper.paper]} priority={index === 0} />
 								</div>
 							)}
 							<div class="publication-content">

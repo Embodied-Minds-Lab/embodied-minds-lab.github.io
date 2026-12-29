@@ -1,0 +1,146 @@
+{
+  "https://arxiv.org/abs/2610.22686": {
+    "type": "video",
+    "src": "/research/mfm-demo.mp4",
+    "poster": "/research/mfm-demo.jpg",
+    "width": 640,
+    "height": 360,
+    "alt": "An agent reuses a digging routine from a previous Minecraft life to carve a step into a hillside.",
+    "source": "https://hither1.github.io/MFM-project/assets/video/skills/hover/shallow_step.mp4"
+  },
+  "https://arxiv.org/abs/2606.02859": {
+    "type": "video",
+    "src": "/research/economy-of-minds-demo.mp4",
+    "poster": "/research/economy-of-minds-demo.jpg",
+    "width": 1152,
+    "height": 588,
+    "alt": "Agents bid for the next step in a task. Each winner pays the previous agent, and the final agent earns the reward.",
+    "source": "https://zhentingqi.github.io/blogs/EoM/teaser.mp4"
+  },
+  "https://arxiv.org/abs/2612.09746": {
+    "type": "video",
+    "src": "/research/compositional-physics.mp4",
+    "poster": "/research/compositional-physics.jpg",
+    "width": 560,
+    "height": 420,
+    "alt": "Blue fluid particles splash around a red block in a 2,160-particle BoxBath simulation.",
+    "source": "/research/compositional-physics.gif"
+  },
+  "https://arxiv.org/abs/2510.14901": {
+    "type": "video",
+    "src": "/research/reasoning-with-sampling-demo.mp4",
+    "poster": "/research/reasoning-with-sampling-demo.jpg",
+    "width": 840,
+    "height": 600,
+    "alt": "Resampling revises a model’s answer to a question about the area of a square, replacing an incorrect sum with multiplication.",
+    "source": "https://aakaran.github.io/reasoning_with_sampling/teaser.html"
+  },
+  "https://arxiv.org/abs/2505.23614": {
+    "type": "video",
+    "src": "/research/2505.23614.mp4",
+    "poster": "/research/2505.23614.jpg",
+    "width": 640,
+    "height": 574,
+    "alt": "Red samples move across a contour plot as local and global search refine the diffusion model’s predictions.",
+    "source": "https://github.com/diffusion-inference-scaling/diffusion-inference-scaling.github.io/blob/main/teser-video.mp4"
+  },
+  "https://arxiv.org/abs/2504.15376": {
+    "type": "video",
+    "src": "/research/2504.15376.mp4",
+    "poster": "/research/2504.15376.jpg",
+    "width": 640,
+    "height": 552,
+    "alt": "Camera diagrams demonstrate translation through dolly, pedestal and truck movements and rotation through pan, tilt and roll.",
+    "source": "https://github.com/linzhiqiu/linzhiqiu.github.io/blob/main/papers/camerabench/images/3.gif"
+  },
+  "https://arxiv.org/abs/2502.06764": {
+    "type": "video",
+    "src": "/research/2502.06764.mp4",
+    "poster": "/research/2502.06764.jpg",
+    "width": 520,
+    "height": 256,
+    "alt": "Two video predictions start from the same hallway and reveal a staircase in one view and a dining table in the other.",
+    "source": "https://github.com/buoyancy99/history-guidance/blob/main/static/videos/slides/1.mp4"
+  },
+  "https://arxiv.org/abs/2602.04770": {
+    "type": "video",
+    "src": "/research/2602.04770.mp4",
+    "poster": "/research/2602.04770.jpg",
+    "width": 400,
+    "height": 204,
+    "alt": "Orange points drift into a spiral an iteration at a time, matching the blue target distribution.",
+    "source": "https://github.com/lambertae/lambertae.github.io/blob/main/projects/drifting/assets/drifting_evolution.gif"
+  },
+  "https://arxiv.org/abs/2510.08787": {
+    "type": "video",
+    "src": "/research/2510.08787.mp4",
+    "poster": "/research/2510.08787.jpg",
+    "width": 720,
+    "height": 560,
+    "alt": "A robot clears an obstacle and flips a two-tone box on a cluttered table.",
+    "source": "https://github.com/yimingli1998/yimingli1998.github.io/blob/9e92d0cd8e8c9d35dd40bf252f468485f663a9b4/projects/GPI/robot_flip_web.mp4"
+  },
+  "https://arxiv.org/abs/2502.00622": {
+    "type": "video",
+    "src": "/research/2502.00622.mp4",
+    "poster": "/research/2502.00622.jpg",
+    "width": 480,
+    "height": 270,
+    "alt": "A robot folds a coral garment on a black table.",
+    "source": "https://github.com/ComputationalRobotics/GPC/blob/2924dc6999db03115f3b86edb9a8fe61a91f6e3b/static/videos/real_world_GT_eval_demos/clothesfolding_GPC_RANK/eval_demo_gt_0.mp4"
+  },
+  "https://arxiv.org/abs/2606.27537": {
+    "type": "video",
+    "src": "/research/2606.27537.mp4",
+    "poster": "/research/2606.27537.jpg",
+    "width": 720,
+    "height": 406,
+    "alt": "MemoBench reference footage shows dye spreading in a beaker as the camera pans away and back.",
+    "source": "https://github.com/MemoBench-Team/MemoBench-Team.github.io/blob/253bed561fd4e3815d885b565e92258bfdcbc96e/videos/Real_020_gt.mp4"
+  },
+  "https://arxiv.org/abs/2602.04215": {
+    "type": "video",
+    "src": "/research/2602.04215.mp4",
+    "poster": "/research/2602.04215.jpg",
+    "width": 640,
+    "height": 480,
+    "alt": "A robotic gripper picks up two cups in turn and stacks them inside a third.",
+    "source": "https://github.com/ordered-action-tokenization/ordered-action-tokenization.github.io/blob/d8465318f23c2cec022ac578d54aa924cbd3561e/media/video/real_logi/stack_cups/oat8/success_1.mp4"
+  },
+  "https://arxiv.org/abs/2606.29570": {
+    "type": "video",
+    "src": "/research/2606.29570.mp4",
+    "poster": "/research/2606.29570.jpg",
+    "width": 512,
+    "height": 256,
+    "alt": "A simulated gripper follows two slightly different paths to pick up a bowl.",
+    "source": "https://github.com/causal-spectral-policies/causal-spectral-policies.github.io/blob/main/static/media/gallery_rollouts/demo_11/compare_success_attempt_18.mp4"
+  },
+  "https://arxiv.org/abs/2511.01177": {
+    "type": "video",
+    "src": "/research/2511.01177.mp4",
+    "poster": "/research/2511.01177.jpg",
+    "width": 720,
+    "height": 406,
+    "alt": "A robotic hand presses down on a white object and lifts away.",
+    "source": "https://github.com/alan-heoooh/alan-heoooh.github.io/blob/master/static/dexwm/videos/ability_hand_reshaping_R_5x.mp4"
+  },
+  "https://arxiv.org/abs/2610.27194": {
+    "type": "video",
+    "src": "/research/2610.27194.mp4",
+    "poster": "/research/2610.27194.jpg",
+    "width": 640,
+    "height": 480,
+    "alt": "A robot picks up a blue cup lying on its side and sets it down upside down.",
+    "source": "https://github.com/al3cl1/robotics-score-decorrelation/blob/main/static/videos/real_cupflip_overhead.mp4"
+  },
+  "https://arxiv.org/abs/2610.31889": {
+    "type": "video",
+    "src": "/research/2610.31889.mp4",
+    "poster": "/research/2610.31889.jpg",
+    "width": 800,
+    "height": 450,
+    "alt": "An animated energy curve shows how training and sampling work in an energy-based model.",
+    "source": "https://github.com/int-lee/scalable-ebm/blob/main/static/videos/tem_ebm_training_sampling.mp4"
+  }
+}

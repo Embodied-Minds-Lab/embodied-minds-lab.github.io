@@ -90,6 +90,7 @@ Use one Markdown file per paper in `src/content/publications/en/`. Keep existing
 - To feature a paper, add a unique positive `selected` rank and a short `question`. Optional `featuredTitle` and `featuredPdf` change the homepage presentation only.
 - For a static figure, set `image` to its local path (for example `/publications/pub_188.webp`) and provide `imageAlt`. The grid automatically builds a lightweight WebP thumbnail and opens the full figure on click.
 - For a video, animation or custom preview, put the media in `public/research/`. Add its exact paper URL to `src/data/researchMedia.json` with `type` (video, animation, or figure), `src`, `width`, and `height`. Include a static `poster` for motion and descriptive `alt` text for figures or animations. Both pages reuse those files.
+- For a video specific to the publications grid, use `src/data/gridVideos.json` with the same fields and a `source` for attribution. The grid links to the original figure when available. The homepage keeps its existing preview.
 
 Authors can submit new publications by pull request.
 

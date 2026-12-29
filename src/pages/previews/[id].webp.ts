@@ -2,11 +2,13 @@ import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
 import sharp from "sharp";
 import media from "$data/researchMedia.json";
+import gridVideos from "$data/gridVideos.json";
 
 // Generate only the thumbnails used by the grid. Full figures remain available on demand.
 export async function getStaticPaths() {
 	const papers = await getCollection("publications", ({ data }) =>
-		data.lab && !data.draft && !!data.image && !!data.paper && !(data.paper in media)
+		data.lab && !data.draft && !!data.image && !!data.paper &&
+		!(data.paper in media) && !(data.paper in gridVideos)
 	);
 	return papers.map(({ id, data }) => {
 		if (!/^\/publications\/[\w.-]+\.(png|jpe?g|webp)$/i.test(data.image!)) {
