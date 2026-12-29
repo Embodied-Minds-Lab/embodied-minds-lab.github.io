@@ -219,6 +219,9 @@
 	content-visibility: auto;
 	contain-intrinsic-block-size: auto 442px;
 }
+.publication-card[data-pick] {
+	border-top: 3px solid var(--claret);
+}
 .publication-image {
 	position: relative;
 	flex: none;

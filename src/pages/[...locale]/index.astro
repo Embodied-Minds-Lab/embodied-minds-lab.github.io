@@ -17,7 +17,7 @@ export async function getStaticPaths() {
 }
 
 const { locale = i18n!.defaultLocale } = Astro.params;
-const selected = (await getLabPapers(locale)).filter(p => p.selected).sort((a,b) => a.selected! - b.selected!);
+const selected = (await getLabPapers(locale)).filter(p => p.selected);
 const news = (await getCollection("preface", p => p.id.startsWith(locale + "/")))
 	.sort((a,b) => b.data.timestamp.getTime() - a.data.timestamp.getTime())[0];
 const { Content } = await render(news);

@@ -1,5 +1,4 @@
-// Match the personal site's archive, including the two lead papers. The lab's
-// homepage ranks and Selected membership are independent of archive position.
+// After the selected papers, follow the personal site's archive order.
 export const leadPapers = ["pub_185", "pub_187"]; // Energy-Based Reasoners, RAX
 
 // Venue keys follow the order in each year's archive. List IDs only where

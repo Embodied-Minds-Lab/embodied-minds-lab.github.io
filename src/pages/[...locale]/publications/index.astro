@@ -87,6 +87,7 @@ function resources(paper: LabPaper) {
 				<div class="publications-grid">
 					{papers.map((paper, index) => (
 						<article class="publication-card" data-year={paper.year} data-kind={paper.kind}
+							aria-label={paper.selected ? "Selected publication" : undefined}
 							data-venue={paper.venue} data-pick={paper.selected} data-terms={paper.searchTerms}>
 							{hasMedia(paper) && (
 								<div class="publication-image">

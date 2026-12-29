@@ -25,6 +25,9 @@ function arxivId(paper: LabPaper) {
 }
 
 function comparePapers(a: LabPaper, b: LabPaper) {
+	// Pin the homepage selections once, then follow the personal site's archive.
+	if (a.selected !== b.selected) return (a.selected ?? Infinity) - (b.selected ?? Infinity);
+
 	const lead = rank(leadPapers, a.id) - rank(leadPapers, b.id);
 	if (lead || a.year !== b.year) return lead || b.year - a.year;
 
