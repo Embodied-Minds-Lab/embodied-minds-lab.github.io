@@ -7,7 +7,7 @@ import ResearchMedia from "$components/ResearchMedia.astro";
 import MediaControls from "$components/MediaControls.astro";
 import MediaViewer from "$components/MediaViewer.astro";
 import { getLabPapers, type LabPaper } from "$utils/labPapers";
-import { companionFigure, hasMedia } from "$utils/researchMedia";
+import { hasMedia } from "$utils/researchMedia";
 import "$styles/catalog.css";
 
 export async function getStaticPaths() {
@@ -30,7 +30,6 @@ function resources(paper: LabPaper) {
 	return [
 		{ url: paper.paper, label: "Paper", icon: "lucide:file-text" },
 		{ url: paper.website, label: "Project", icon: "lucide:globe" },
-		{ url: companionFigure(paper), label: "Figure", icon: undefined },
 		{ url: paper.blog, label: "Blog", icon: undefined },
 		{ url: paper.code, label: paper.codeLabel || "Code", icon: "lucide:code" },
 		{ url: paper.post, label: "Post on X", icon: undefined }

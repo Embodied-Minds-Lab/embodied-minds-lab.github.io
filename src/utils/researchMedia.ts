@@ -14,13 +14,6 @@ type Media = {
 const byPaper: Record<string, Media> = media;
 const videos: Record<string, Media> = gridVideos;
 
-// The homepage and grid use the same movie and keep the original figure accessible.
-export function companionFigure(paper: LabPaper) {
-	if (!videos[paper.paper]) return;
-	const original = byPaper[paper.paper];
-	return original?.type === "figure" ? original.src : paper.image;
-}
-
 export function getMedia(paper: LabPaper): Media {
 	const preview = videos[paper.paper] ?? byPaper[paper.paper];
 	if (preview) return preview;

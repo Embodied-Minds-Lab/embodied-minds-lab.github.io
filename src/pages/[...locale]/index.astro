@@ -5,7 +5,7 @@ import { render, getCollection } from "astro:content";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import Base from "$layouts/Base.astro";
 import { people } from "$data/people";
-import { companionFigure, hasMedia } from "$utils/researchMedia";
+import { hasMedia } from "$utils/researchMedia";
 import { getLabPapers } from "$utils/labPapers";
 import ResearchMedia from "$components/ResearchMedia.astro";
 import MediaControls from "$components/MediaControls.astro";
@@ -54,7 +54,6 @@ const peopleUrl = getRelativeLocaleUrl(locale, "people");
 				{selected.map((paper, index) => {
 					const title = paper.featuredTitle || paper.title;
 					const paperLink = paper.featuredPdf || paper.paper;
-					const figure = companionFigure(paper);
 					const leadAuthors = Math.max(2, paper.authors.filter(name => name.endsWith("*")).length);
 					const byline = paper.authors.slice(0, leadAuthors).map(name => name.replace(/[*]+$/, "")).join(", ");
 					return (
@@ -75,7 +74,6 @@ const peopleUrl = getRelativeLocaleUrl(locale, "people");
 									<span class="venue">{[paper.venue, paper.year, paper.track].filter(Boolean).join(" ")}</span>
 									<a href={paperLink} target="_blank" rel="noopener noreferrer">Paper</a>
 									{paper.website && <a href={paper.website} target="_blank" rel="noopener noreferrer">Project</a>}
-									{figure && <a href={figure} target="_blank" rel="noopener noreferrer">Figure</a>}
 									{paper.code && <a href={paper.code} target="_blank" rel="noopener noreferrer">{paper.codeLabel || "Code"}</a>}
 								</div>
 							</div>

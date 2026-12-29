@@ -91,7 +91,7 @@ Use one Markdown file per paper in `src/content/publications/en/`. Keep existing
 - To change the two lead papers or the order within a year and venue, edit `src/data/publicationOrder.ts`. Use the Markdown filename without its extension. New papers appear automatically in their venue, with unranked papers sorted by descending arXiv ID and then title.
 - For a static figure, set `image` to its local path (for example `/publications/pub_188.webp`) and provide `imageAlt`. The grid automatically builds a lightweight WebP thumbnail and opens the full figure on click.
 - For a video, animation or custom preview, put the media in `public/research/`. Add its exact paper URL to `src/data/researchMedia.json` with `type` (video, animation, or figure), `src`, `width`, and `height`. Include a static `poster` for motion and descriptive `alt` text for figures or animations. Both pages reuse those files.
-- To add a video alongside an existing figure, use `src/data/gridVideos.json` with the same fields and a `source` for attribution. Both pages play the video and link to the original figure when available.
+- To use a video in place of an existing figure, add it to `src/data/gridVideos.json` with the same fields and a `source` for attribution. The video takes precedence on both pages. Visitors can enlarge previews directly.
 
 Authors can submit new publications by pull request.
 
