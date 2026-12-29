@@ -1,7 +1,8 @@
 import media from "$data/researchMedia.json";
+import gridVideos from "$data/gridVideos.json";
 import type { LabPaper } from "$utils/labPapers";
 
-export type Media = {
+type Media = {
 	type: string;
 	src: string;
 	poster?: string;
@@ -11,8 +12,17 @@ export type Media = {
 };
 
 const byPaper: Record<string, Media> = media;
+const videos: Record<string, Media> = gridVideos;
+
+// The homepage and grid use the same movie and keep the original figure accessible.
+export function companionFigure(paper: LabPaper) {
+	if (!videos[paper.paper]) return;
+	const original = byPaper[paper.paper];
+	return original?.type === "figure" ? original.src : paper.image;
+}
+
 export function getMedia(paper: LabPaper): Media {
-	const preview = byPaper[paper.paper];
+	const preview = videos[paper.paper] ?? byPaper[paper.paper];
 	if (preview) return preview;
 	if (!paper.image) throw new Error("Missing publication figure for " + paper.id);
 
@@ -27,4 +37,4 @@ export function getMedia(paper: LabPaper): Media {
 	};
 }
 
-export const hasMedia = (paper: LabPaper) => Boolean(byPaper[paper.paper] || paper.image);
+export const hasMedia = (paper: LabPaper) => Boolean(videos[paper.paper] || byPaper[paper.paper] || paper.image);

@@ -54,7 +54,7 @@ const publications = defineCollection({
         // Defaults to preprints for arXiv and conferences otherwise.
         kind: z.enum(["conferences", "other", "preprints"]).optional(),
         // Signature works shown under "Selected Research" on the homepage and Publications page.
-        // The number sets the display order: 1 is shown first.
+        // The rank orders the homepage. The Selected filter preserves archive order.
         selected: z.number().int().positive().optional(),
         question: z.string().optional(),
         featuredTitle: z.string().optional(),

@@ -1,9 +1,9 @@
 ---
 import type { LabPaper } from "$utils/labPapers";
-import { getMedia, type Media } from "$utils/researchMedia";
-interface Props { paper: LabPaper; priority?: boolean; media?: Media }
-const { paper, priority = false, media = getMedia(paper) } = Astro.props;
-const { src, poster, alt, width, height, type } = media;
+import { getMedia } from "$utils/researchMedia";
+interface Props { paper: LabPaper; priority?: boolean }
+const { paper, priority = false } = Astro.props;
+const { src, poster, alt, width, height, type } = getMedia(paper);
 const label = type === "video" ? "video" : type === "animation" ? "animation" : "figure";
 ---
 <div class:list={["clip", { "paper-figure": type === "figure" }]} data-type={type}

@@ -219,10 +219,6 @@
 	content-visibility: auto;
 	contain-intrinsic-block-size: auto 442px;
 }
-.publication-card[data-pick] {
-	border-color: #a51c30;
-	box-shadow: 0 0 0 1px #a51c30;
-}
 .publication-image {
 	position: relative;
 	flex: none;
@@ -273,16 +269,6 @@
 .publication-venue .award {
 	color: var(--claret);
 	font-weight: 600;
-}
-.selected-badge {
-	display: inline-block;
-	background: #a51c30;
-	color: #fff;
-	font-size: 0.75rem;
-	font-weight: 600;
-	line-height: 1.5;
-	padding: 0.11rem 0.4rem;
-	border-radius: 4px;
 }
 #publications .research-q {
 	font-size: 0.92rem;
@@ -366,11 +352,6 @@
 	.publication-card:hover {
 		transform: translateY(-3px);
 		box-shadow: 0 4px 12px #0001;
-	}
-	.publication-card[data-pick]:hover {
-		box-shadow:
-			0 0 0 1px #a51c30,
-			0 4px 12px #0001;
 	}
 }
 @media (max-width: 980px) {
@@ -476,17 +457,6 @@
 	}
 	.publication-content {
 		gap: 0.6rem;
-	}
-}
-@media (max-width: 360px) {
-	#publications .modes {
-		display: grid;
-		grid-template-columns: repeat(3, auto);
-		justify-content: start;
-		column-gap: 20px;
-	}
-	#publications .modes button {
-		font-size: 0.86rem;
 	}
 }
 @media print {

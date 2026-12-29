@@ -1,3 +1,4 @@
+import { archive, leadPapers } from "$data/publicationOrder";
 import { getCollection, type CollectionEntry } from "astro:content";
 
 type Publication = CollectionEntry<"publications">["data"];
@@ -12,22 +13,31 @@ export type LabPaper = Pick<Publication,
 	searchTerms: string;
 };
 
-const kindOrder = ["conferences", "other", "preprints"];
-const venueOrder = ["NeurIPS", "CoRL", "ECCV", "ICCV", "CoLM", "ICML", "RSS", "CVPR", "ICLR"];
+const defaultVenues = ["NeurIPS", "CoRL", "ICCV", "ECCV", "CoLM", "RSS", "ICML", "CVPR", "ICRA", "ICLR", "arXiv"];
 
-function venueRank(venue: string) {
-	const index = venueOrder.indexOf(venue);
-	return index < 0 ? venueOrder.length : index;
+function rank(order: string[], value: string) {
+	const index = order.indexOf(value);
+	return index < 0 ? order.length : index;
 }
 
-// Selected papers lead each year. Group the rest by venue, newest preprints first.
+function arxivId(paper: LabPaper) {
+	return paper.paper.match(/arxiv\.org\/(?:abs|pdf)\/(\d{4}\.\d+)/)?.[1] ?? "";
+}
+
 function comparePapers(a: LabPaper, b: LabPaper) {
-	return b.year - a.year
-		|| (a.selected ?? Number.MAX_SAFE_INTEGER) - (b.selected ?? Number.MAX_SAFE_INTEGER)
-		|| kindOrder.indexOf(a.kind) - kindOrder.indexOf(b.kind)
-		|| venueRank(a.venue) - venueRank(b.venue)
-		|| a.venue.localeCompare(b.venue, "en")
-		|| (a.venue === "arXiv" ? b.paper.localeCompare(a.paper, "en") : 0)
+	const lead = rank(leadPapers, a.id) - rank(leadPapers, b.id);
+	if (lead || a.year !== b.year) return lead || b.year - a.year;
+
+	const year = archive[a.year];
+	if (a.venue !== b.venue) {
+		const venues = year ? Object.keys(year) : defaultVenues;
+		return rank(venues, a.venue) - rank(venues, b.venue) || a.venue.localeCompare(b.venue, "en");
+	}
+
+	// Fall back to newest first for new groups (including ICLR 2027) and preprints.
+	const order = year?.[a.venue] ?? [];
+	return rank(order, a.id) - rank(order, b.id)
+		|| arxivId(b).localeCompare(arxivId(a), "en")
 		|| a.title.localeCompare(b.title, "en");
 }
 
