@@ -36,17 +36,28 @@ const publications = defineCollection({
         authors: z.array(z.string()),
         venue: z.string(),
         year: z.number().int(),
+        track: z.string().optional(),
         award: z.string().optional(),
         image: z.string().optional(),
         paper: z.string().url().optional(),
         website: z.string().url().optional(),
         code: z.string().url().optional(),
+        codeLabel: z.string().optional(),
+        blog: z.string().url().optional(),
+        post: z.string().url().optional(),
         link: z.string().url().optional(),
         doi: z.string().optional(),
         tags: z.array(z.string()).optional(),
-        // Signature works shown under "Selected Lab Publications" on the homepage and Publications page.
+        // Opt in only after public release and confirmation of lab affiliation.
+        lab: z.boolean().default(false),
+        // Defaults to preprints for arXiv and conferences otherwise.
+        kind: z.enum(["conferences", "other", "preprints"]).optional(),
+        // Signature works shown under "Selected Research" on the homepage and Publications page.
         // The number sets the display order: 1 is shown first.
         selected: z.number().int().positive().optional(),
+        question: z.string().optional(),
+        featuredTitle: z.string().optional(),
+        featuredPdf: z.string().url().optional(),
         draft: z.boolean().default(false)
     })
 });

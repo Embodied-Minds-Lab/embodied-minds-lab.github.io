@@ -1,147 +1,88 @@
 ---
+import { existsSync } from "node:fs";
 import { i18n } from "astro:config/client";
 import { render, getCollection } from "astro:content";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import Base from "$layouts/Base.astro";
-import config from "$config";
 import { people } from "$data/people";
-import SelectedPublications from "$components/publications/SelectedPublications.astro";
-import { selectPublications } from "$utils/publications";
+import { hasMedia } from "$utils/researchMedia";
+import { getLabPapers } from "$utils/labPapers";
+import ResearchMedia from "$components/ResearchMedia.astro";
+import MediaControls from "$components/MediaControls.astro";
+import MediaViewer from "$components/MediaViewer.astro";
+import "$styles/home.css";
 
 export async function getStaticPaths() {
-	// Create path for each locale, omitting default locale from URL
 	return i18n!.locales.map(locale => ({ params: { locale: locale == i18n?.defaultLocale ? undefined : (locale as string) } }));
 }
 
 const { locale = i18n!.defaultLocale } = Astro.params;
-
-const baseUrl = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + '/';
-
-// Get preface content, sorted by timestamp (newest first)
-const prefaces = (
-	await getCollection("preface", preface => {
-		const [, id] = preface.id.split("/");
-		preface.id = id;
-		return true;
-	})
-).sort((a, b) => b.data.timestamp.getTime() - a.data.timestamp.getTime());
-
-const preface = prefaces[0];
-// Render preface content if available, otherwise use empty object
-const { Content } = preface ? await render(preface) : ({} as any);
-
-// Filter people with images for the grid
-const peopleWithImages = people.filter(person => person.image);
-
-const selectedPublications = selectPublications(await getCollection("publications", pub => !pub.data.draft));
+const selected = (await getLabPapers(locale)).filter(p => p.selected).sort((a,b) => a.selected! - b.selected!);
+const news = (await getCollection("preface", p => p.id.startsWith(locale + "/")))
+	.sort((a,b) => b.data.timestamp.getTime() - a.data.timestamp.getTime())[0];
+const { Content } = await render(news);
+const peopleUrl = getRelativeLocaleUrl(locale, "people");
 ---
 
-{/* No `title` prop: the homepage <title> should be just the lab name, not "Home | …". */}
 <Base {locale}>
-	<main class="flex flex-col gap-5 sm:gap-10 flex-grow">
-		<header class="flex items-center justify-center grow-0.6">
-			<div class="people-grid-home">
-				{peopleWithImages.map((person) => {
-					const personId = person.name.toLowerCase().replace(/[^a-z]/g, '');
-					// Append the fragment after the URL, not inside it: with trailingSlash "always",
-					// passing "/people#id" through getRelativeLocaleUrl yields "/people#id/".
-					return (
-					<a href={`${getRelativeLocaleUrl(locale, "/people")}#${personId}`} class="person-square" title={person.name}>
-						<img src={`${baseUrl}${person.image.replace(/^\//, '')}`} alt={person.name} loading="lazy" />
+	<main class="home flex flex-col grow">
+		<div class="people-grid-home">
+			{people.filter(person => person.image).map(person => {
+				const id = person.name.toLowerCase().replace(/[^a-z]/g, "");
+				const thumb = "/people/thumbs/" + id + ".webp";
+				return (
+					<a href={peopleUrl + "#" + id} class="person-square" title={person.name}>
+						<img src={existsSync("public" + thumb) ? thumb : person.image}
+							width="80" height="80" alt={person.name} decoding="async" />
 					</a>
-				)})}
-			</div>
-		</header>
-
-		{
-			preface && (
-				<section class="flex flex-col">
-					<article class="markdown">
-						<Content />
-					</article>
-				</section>
-			)
-		}
-
-		{
-			selectedPublications.length > 0 && (
-				<section class="home-selected">
-					<h2 class="home-heading">Selected Lab Publications</h2>
-					<SelectedPublications publications={selectedPublications} />
-					<a class="all-pubs-link" href={getRelativeLocaleUrl(locale, "/publications")}>All publications →</a>
-				</section>
-			)
-		}
+				);
+			})}
+		</div>
+		<div class="markdown">
+			<section class="compact-intro" aria-label="Research overview">
+			<p class="mission-new">Our group studies how intelligence emerges from the organization of knowledge and computation. We develop systems that learn reusable models and skills, compose them to solve unfamiliar problems (<a href="https://yilundu.github.io/perspective/generalization_by_construction.html" target="_blank" rel="noopener noreferrer">Generalization by Construction</a>), and continually reorganize their own computational capabilities as they gain experience. Our long-term goal is to understand how machines can autonomously develop increasingly general intelligence through interaction with the physical world.</p>
+			<p class="affiliation mission-new">The lab is led by <a class="director" href="https://yilundu.github.io/" target="_blank" rel="noopener noreferrer">Yilun Du</a> and is part of the <a href="https://kempnerinstitute.harvard.edu/" target="_blank" rel="noopener noreferrer">Kempner Institute</a> and <a href="https://www.seas.harvard.edu/" target="_blank" rel="noopener noreferrer">Harvard SEAS</a>.</p>
+			</section>
+			<section class="features" aria-labelledby="selected-research">
+				<div class="section-line">
+					<h2 id="selected-research"><a href="#selected-research">Selected Research</a></h2>
+					<div class="research-tools">
+						<MediaControls />
+						<a class="all-papers" href={getRelativeLocaleUrl(locale, "publications")}>All publications →</a>
+					</div>
+				</div>
+				{selected.map((paper, index) => {
+					const title = paper.featuredTitle || paper.title;
+					const paperLink = paper.featuredPdf || paper.paper;
+					const leadAuthors = Math.max(2, paper.authors.filter(name => name.endsWith("*")).length);
+					const byline = paper.authors.slice(0, leadAuthors).map(name => name.replace(/[*]+$/, "")).join(", ");
+					return (
+						<article class="work" data-year={paper.year} data-venue={paper.venue} aria-labelledby={paper.id}>
+							{hasMedia(paper) && <ResearchMedia {paper} priority={index === 0} />}
+							<div class="work-text">
+								<h3 id={paper.id}><a href={paper.website || paper.paper} target="_blank" rel="noopener noreferrer">{title}</a></h3>
+								<p class="question">{paper.question}</p>
+								<div class="work-meta">
+									{paper.authors.length > leadAuthors ? (
+										<details>
+											<summary title="Show all authors"><span>{byline}, et al.</span></summary>
+											<div>{paper.authors.join(", ")}</div>
+										</details>
+									) : paper.authors.join(", ")}
+								</div>
+								<div class="resources">
+									<span class="venue">{[paper.venue, paper.year, paper.track].filter(Boolean).join(" ")}</span>
+									<a href={paperLink} target="_blank" rel="noopener noreferrer">Paper</a>
+									{paper.website && <a href={paper.website} target="_blank" rel="noopener noreferrer">Project</a>}
+									{paper.code && <a href={paper.code} target="_blank" rel="noopener noreferrer">{paper.codeLabel || "Code"}</a>}
+								</div>
+							</div>
+						</article>
+					);
+				})}
+			</section>
+			<Content />
+		</div>
 	</main>
+	<MediaViewer />
 </Base>
-
-<style>
-	.home-selected {
-		display: flex;
-		flex-direction: column;
-		gap: 1.25rem;
-	}
-
-	/* Matches the markdown h2 used for "News and Events" above */
-	.home-heading {
-		align-self: flex-start;
-		margin: 0;
-		padding-bottom: 0.2rem;
-		border-bottom: 2px solid;
-		color: var(--primary-color);
-	}
-
-	.all-pubs-link {
-		align-self: flex-end;
-		color: #a51c30;
-		font-weight: 500;
-		text-decoration: underline transparent 0.05em;
-		text-underline-offset: 0.15em;
-		transition: text-decoration-color 0.15s ease;
-	}
-
-	.all-pubs-link:hover {
-		text-decoration-color: currentColor;
-	}
-
-	.people-grid-home {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-		justify-content: center;
-		max-width: 800px;
-	}
-
-	.person-square {
-		width: 70px;
-		height: 70px;
-		border-radius: 4px;
-		overflow: hidden;
-		transition: transform 0.2s ease, box-shadow 0.2s ease;
-		box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-	}
-
-	.person-square:hover {
-		transform: scale(1.1);
-		box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-		z-index: 10;
-	}
-
-	.person-square img {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-		display: block;
-	}
-
-	@media (max-width: 768px) {
-		.person-square {
-			width: 60px;
-			height: 60px;
-		}
-		
-		.people-grid-home {
-			gap: 0.4rem;
-		}
-	}
-</style>

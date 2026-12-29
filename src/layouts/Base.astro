@@ -4,166 +4,76 @@ import { getRelativeLocaleUrl } from "astro:i18n";
 import { Icon } from "astro-icon/components";
 import config from "$config";
 import App from "$layouts/App.astro";
-import Navigator from "$layouts/header/Navigator.svelte";
+import i18nit from "$i18n";
 import Footer from "$layouts/Footer.astro";
-import Tip from "$components/Tip.svelte";
 import "$styles/global.less";
 import "$styles/markdown.less";
 import "medium-zoom/dist/style.css";
 
-let route = Astro.url.pathname;
+const route = Astro.url.pathname;
 
 const { locale = i18n?.defaultLocale, title: subtitle, description = config.description, article } = Astro.props;
 const title = config.title;
+const t = i18nit(locale);
+const pages = [
+	{ path: "", label: t("navigation.home") },
+	{ path: "publications", label: t("navigation.publications") || "Publications" },
+	{ path: "people", label: t("navigation.people") },
+	{ path: "contact", label: t("navigation.join") || "Contact" }
+];
 const baseUrl = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + '/';
 ---
 
 <App {title} {subtitle} {description} {article} author={typeof config.author == "string" ? config.author : config.author.name}>
 	<script>
-		import zoom from "medium-zoom/dist/pure";
-
-		window.zoom = () => zoom(".markdown img", { background: "#00000044" });
-		window.zoom();
-
-		document.addEventListener("astro:page-load", () => {
-			window.zoom();
+		const menu = document.querySelector<HTMLButtonElement>("#menu-toggle")!;
+		const header = document.querySelector<HTMLElement>(".lab-header")!;
+		const close = () => menu.setAttribute("aria-expanded", "false");
+		menu.hidden = false;
+		menu.addEventListener("click", () => {
+			menu.setAttribute("aria-expanded", String(menu.getAttribute("aria-expanded") !== "true"));
 		});
-	</script>
-
-	<script>
-		// Global initialization function for page-specific features
-		function initPageFeatures() {
-			console.log('initPageFeatures called');
-		
-			// Initialize publication filters if on publications page
-			const yearFilters = document.querySelectorAll('.year-filter');
-			const venueFilters = document.querySelectorAll('.venue-filter');
-			const publicationCards = document.querySelectorAll('.publication-card');
-		
-			if (publicationCards.length > 0) {
-				console.log('Initializing publications filters:', yearFilters.length, 'year filters,', venueFilters.length, 'venue filters,', publicationCards.length, 'cards');
-			
-				function filterPublications() {
-					const selectedYears = Array.from(yearFilters)
-						.filter((f: HTMLInputElement) => f.checked)
-						.map((f: HTMLInputElement) => parseInt(f.dataset.value || '0'));
-				
-					const selectedVenues = Array.from(venueFilters)
-						.filter((f: HTMLInputElement) => f.checked)
-						.map((f: HTMLInputElement) => f.dataset.value || '');
-
-					console.log('Filtering with years:', selectedYears, 'venues:', selectedVenues);
-
-					publicationCards.forEach((card: Element) => {
-						const year = parseInt((card as HTMLElement).dataset.year || '0');
-						const venue = (card as HTMLElement).dataset.venue || '';
-						let show = true;
-
-						if (selectedYears.length > 0) {
-							show = selectedYears.includes(year);
-						}
-
-						if (show && selectedVenues.length > 0) {
-							show = selectedVenues.includes(venue);
-						}
-
-						(card as HTMLElement).style.display = show ? '' : 'none';
-					});
-				}
-
-				yearFilters.forEach((checkbox) => {
-					checkbox.addEventListener('change', filterPublications);
-				});
-				venueFilters.forEach((checkbox) => {
-					checkbox.addEventListener('change', filterPublications);
-				});
-			
-				console.log('Publications filter listeners attached');
+		document.addEventListener("keydown", event => {
+			if (event.key === "Escape" && menu.getAttribute("aria-expanded") === "true") {
+				close();
+				menu.focus();
 			}
-		
-			// Initialize show more buttons if on people page
-			const bioContainers = document.querySelectorAll('.person-bio-container');
-		
-			if (bioContainers.length > 0) {
-				console.log('Initializing people page show more buttons:', bioContainers.length, 'containers');
-			
-				bioContainers.forEach((container: Element) => {
-					const bio = container.querySelector('.person-bio');
-					const btn = container.querySelector('.show-more-btn');
-				
-					(container as Element).classList.remove('has-overflow');
-				
-					if (bio && bio.scrollHeight > bio.clientHeight) {
-						(container as Element).classList.add('has-overflow');
-					
-						if (btn) {
-							const newBtn = btn.cloneNode(true) as HTMLElement;
-							btn.parentNode?.replaceChild(newBtn, btn);
-						
-							newBtn.addEventListener('click', function() {
-								const isExpanded = bio.classList.contains('expanded');
-								bio.classList.toggle('expanded');
-								newBtn.textContent = isExpanded ? 'Show more' : 'Show less';
-							});
-						}
-					}
-				});
-			
-				console.log('People page show more buttons initialized');
-			}
-		}
-
-		// Run on initial page load
-		if (document.readyState === 'complete') {
-			initPageFeatures();
-		} else {
-			document.addEventListener('DOMContentLoaded', initPageFeatures);
-		}
-
-		// Re-run after Swup page transitions
-		if (window.swup) {
-			window.swup.hooks.on('page:view', () => {
-				console.log('Swup page:view event - reinitializing features');
-				// Use requestAnimationFrame to ensure DOM is updated
-				requestAnimationFrame(initPageFeatures);
-			});
-		} else {
-			document.addEventListener('swup:enable', () => {
-				console.log('Swup enabled - registering page:view hook');
-				window.swup?.hooks.on('page:view', () => {
-					console.log('Swup page:view event - reinitializing features');
-					requestAnimationFrame(initPageFeatures);
-				});
+		});
+		document.addEventListener("click", event => {
+			if (!menu.contains(event.target as Node)) close();
+		});
+		document.addEventListener("focusin", event => {
+			if (!header.contains(event.target as Node)) close();
+		});
+		if (document.querySelector(".markdown img:not(.clip img)")) {
+			import("medium-zoom/dist/pure").then(({ default: zoom }) => {
+				window.zoom = () => zoom(".markdown img:not(.clip img)", { background: "#00000044" });
+				window.zoom();
 			});
 		}
 	</script>
-
-	<Tip client:load>
-		<Icon name="lucide:info" slot="information" is:inline />
-		<Icon name="lucide:circle-check" slot="success" is:inline />
-		<Icon name="lucide:circle-question-mark" slot="question" is:inline />
-		<Icon name="lucide:circle-alert" slot="warning" is:inline />
-		<Icon name="lucide:circle-x" slot="error" is:inline />
-		<Icon name="lucide:x" slot="x" is:inline />
-	</Tip>
 	<div class="flex flex-col mx-a px-3 w-[min(100%,1000px)]">
 		<div id="body" class="flex flex-col min-h-screen">
-			<header class="sticky top-0 flex items-center justify-between pt-3 pb-1 mb-4 bg-background z-2 sm:(static pb-12)">
-				<a href={getRelativeLocaleUrl(locale)} class="text-size-xl sm:text-size-3xl font-bold">
-					<img src={`${baseUrl}logo.svg`} alt={title} class="h-8 sm:h-10" />
+			<header class="lab-header">
+				<a href={getRelativeLocaleUrl(locale)} class="identity" aria-label={title}>
+					<img src={baseUrl + "logo.svg"} alt="" width="55" height="52" />
+					<div class="lab-title">
+						{route === getRelativeLocaleUrl(locale) || route.startsWith(getRelativeLocaleUrl(locale, "publications")) && !Astro.params.id
+							? <h1>{title}</h1> : <strong>{title}</strong>}
+						<span>Intelligence through Organization</span>
+					</div>
 				</a>
-
-				<Navigator {locale} {route} {baseUrl} client:load>
-					<Icon name="lucide:tent" slot="home" is:inline />
-					<Icon name="lucide:list" slot="note" />
-					<Icon name="lucide:at-sign" slot="about" />
-					<Icon name="lucide:feather" slot="jotting" />
-					<Icon name="lucide:user-round" slot="people" />
-					<Icon name="lucide:sun" slot="sun" />
-					<Icon name="lucide:moon" slot="moon" />
-					<Icon name="lucide:align-justify" slot="bars" />
-					<Icon name="lucide:x" slot="close" is:inline />
-				</Navigator>
+				<button hidden id="menu-toggle" type="button" aria-controls="lab-nav" aria-expanded="false" aria-label="Navigation menu">
+					<Icon name="lucide:align-justify" size={22} />
+					<Icon name="lucide:x" size={22} />
+				</button>
+				<nav id="lab-nav" aria-label="Main">
+					{pages.map(({ path, label }) => {
+						const href = path ? getRelativeLocaleUrl(locale, path) : getRelativeLocaleUrl(locale);
+						const active = path ? route.startsWith(href) : route === href;
+						return <a href={href} aria-current={active ? "page" : undefined}>{label}</a>;
+					})}
+				</nav>
 			</header>
 
 			<slot />
@@ -172,3 +82,38 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_UR
 		<Footer {locale} author={config.author} copyright={config.copyright} />
 	</div>
 </App>
+
+<style>
+	.lab-header, .identity, #lab-nav { display:flex; align-items:center; }
+	.lab-header { justify-content:space-between; padding:23px 0 0; margin:0 0 32px; background:var(--background-color); }
+	.identity { gap:11px; }
+	.identity img { width:auto; height:52px; }
+	.lab-title { display:flex; flex-direction:column; gap:5px; }
+	.lab-title :is(h1, strong) { font-size:1.39rem; font-weight:700; line-height:1.25; letter-spacing:-.035em; margin:0; }
+	.lab-title span { font-size:.96rem; line-height:1.3; color:#775357; }
+	#lab-nav { gap:clamp(6px,1.8vw,21px); }
+	#lab-nav a { padding:6px 10px; }
+	#lab-nav a:is(:hover,[aria-current]) { background:var(--primary-color); color:var(--background-color); }
+	#menu-toggle { display:none; }
+	@media (max-width:840px) {
+		#lab-nav { gap:1px; }
+		#lab-nav a { font-size:.89rem; padding:6px; }
+		.lab-title :is(h1, strong) { font-size:1.1rem; }
+		.lab-title span { font-size:.82rem; }
+		.identity img { height:41px; }
+	}
+	@media (max-width:680px) {
+		.lab-header { position:sticky; top:0; z-index:5; padding:14px 0 11px; margin:0 0 8px; flex-wrap:wrap; }
+		.identity { gap:7px; }
+		.identity img { height:clamp(29px,9vw,41px); }
+		.lab-title { gap:3px; }
+		.lab-title :is(h1,strong) { font-size:clamp(.81rem,3.9vw,1.14rem); }
+		.lab-title span { font-size:clamp(.7rem,3.2vw,.89rem); }
+		#menu-toggle:not([hidden]) { display:grid; place-items:center; width:36px; height:40px; }
+		#menu-toggle[aria-expanded=false] :global(svg:last-child),
+		#menu-toggle[aria-expanded=true] :global(svg:first-child),
+		#menu-toggle:not([hidden])[aria-expanded=false] + nav { display:none; }
+		#lab-nav { width:100%; flex-wrap:wrap; justify-content:space-between; padding-top:10px; }
+		#lab-nav a { padding:9px 4px; font-size:clamp(.8rem,3.7vw,1rem); }
+	}
+</style>

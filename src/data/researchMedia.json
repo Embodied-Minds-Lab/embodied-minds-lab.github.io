@@ -1,0 +1,283 @@
+{
+  "https://arxiv.org/abs/2610.22686": {
+    "type": "figure",
+    "src": "/research/mfm.webp",
+    "alt": "Multimodal Filesystem Memory connects an agent to episodic, spatial, semantic, procedural and working memory.",
+    "width": 540,
+    "height": 338
+  },
+  "https://arxiv.org/abs/2610.22496": {
+    "type": "video",
+    "src": "/research/rax.mp4",
+    "poster": "/research/rax.jpg",
+    "width": 640,
+    "height": 360
+  },
+  "https://arxiv.org/abs/2611.14440": {
+    "type": "video",
+    "src": "/research/ugg.mp4",
+    "poster": "/research/ugg.jpg",
+    "width": 640,
+    "height": 360
+  },
+  "https://arxiv.org/abs/2606.02859": {
+    "type": "figure",
+    "src": "/research/economy-of-minds.jpg",
+    "alt": "Three transcripts show how the agents approach the same test problem after 5, 20 and 45 training tasks.",
+    "width": 960,
+    "height": 619
+  },
+  "https://arxiv.org/abs/2612.09746": {
+    "type": "animation",
+    "src": "/research/compositional-physics.gif",
+    "poster": "/research/compositional-physics.jpg",
+    "alt": "Blue fluid particles splash around a red block in a 2,160-particle BoxBath simulation.",
+    "width": 800,
+    "height": 600
+  },
+  "https://arxiv.org/abs/2510.14901": {
+    "type": "figure",
+    "src": "/research/reasoning-with-sampling.jpg",
+    "alt": "Accuracy for the base model, GRPO and training-free sampling on MATH500, HumanEval, GPQA and AlpacaEval 2.0.",
+    "width": 960,
+    "height": 521
+  },
+  "https://arxiv.org/abs/2604.06168": {
+    "type": "video",
+    "src": "/research/2604.06168.mp4",
+    "poster": "/research/2604.06168.jpg",
+    "width": 292,
+    "height": 292
+  },
+  "https://arxiv.org/abs/2608.14706": {
+    "type": "video",
+    "src": "/research/2608.14706.mp4",
+    "poster": "/research/2608.14706.jpg",
+    "width": 424,
+    "height": 262
+  },
+  "https://arxiv.org/abs/2612.06459": {
+    "type": "video",
+    "src": "/research/2612.06459.mp4",
+    "poster": "/research/2612.06459.jpg",
+    "width": 524,
+    "height": 246
+  },
+  "https://arxiv.org/abs/2603.23398": {
+    "type": "video",
+    "src": "/research/2603.23398.mp4",
+    "poster": "/research/2603.23398.jpg",
+    "width": 524,
+    "height": 262
+  },
+  "https://arxiv.org/abs/2607.19343": {
+    "type": "video",
+    "src": "/research/2607.19343.mp4",
+    "poster": "/research/2607.19343.jpg",
+    "width": 424,
+    "height": 244
+  },
+  "https://arxiv.org/abs/2610.18677": {
+    "type": "video",
+    "src": "/research/2610.18677.mp4",
+    "poster": "/research/2610.18677.jpg",
+    "width": 524,
+    "height": 294
+  },
+  "https://arxiv.org/abs/2610.03716": {
+    "type": "video",
+    "src": "/research/2610.03716.mp4",
+    "poster": "/research/2610.03716.jpg",
+    "width": 424,
+    "height": 230
+  },
+  "https://arxiv.org/abs/2609.09155": {
+    "type": "video",
+    "src": "/research/2609.09155.mp4",
+    "poster": "/research/2609.09155.jpg",
+    "width": 424,
+    "height": 212
+  },
+  "https://arxiv.org/abs/2612.07853": {
+    "type": "video",
+    "src": "/research/2612.07853.mp4",
+    "poster": "/research/2612.07853.jpg",
+    "width": 424,
+    "height": 166
+  },
+  "https://arxiv.org/abs/2604.01985": {
+    "type": "video",
+    "src": "/research/2604.01985.mp4",
+    "poster": "/research/2604.01985.jpg",
+    "width": 226,
+    "height": 228
+  },
+  "https://arxiv.org/abs/2606.26423": {
+    "type": "video",
+    "src": "/research/2606.26423.mp4",
+    "poster": "/research/2606.26423.jpg",
+    "width": 424,
+    "height": 244
+  },
+  "https://arxiv.org/abs/2512.15840": {
+    "type": "video",
+    "src": "/research/2512.15840.mp4",
+    "poster": "/research/2512.15840.jpg",
+    "width": 424,
+    "height": 244
+  },
+  "https://openreview.net/forum?id=tpnXdtxVMS": {
+    "type": "video",
+    "src": "/research/tpnXdtxVMS.mp4",
+    "poster": "/research/tpnXdtxVMS.jpg",
+    "width": 524,
+    "height": 294
+  },
+  "https://arxiv.org/abs/2602.20119": {
+    "type": "video",
+    "src": "/research/2602.20119.mp4",
+    "poster": "/research/2602.20119.jpg",
+    "width": 424,
+    "height": 238
+  },
+  "https://arxiv.org/abs/2605.22882": {
+    "type": "video",
+    "src": "/research/2605.22882.mp4",
+    "poster": "/research/2605.22882.jpg",
+    "width": 390,
+    "height": 292
+  },
+  "https://arxiv.org/abs/2601.01075": {
+    "type": "video",
+    "src": "/research/2601.01075.mp4",
+    "poster": "/research/2601.01075.jpg",
+    "width": 384,
+    "height": 128
+  },
+  "https://arxiv.org/abs/2607.01166": {
+    "type": "video",
+    "src": "/research/2607.01166.mp4",
+    "poster": "/research/2607.01166.jpg",
+    "width": 292,
+    "height": 292
+  },
+  "https://arxiv.org/abs/2512.05955": {
+    "type": "video",
+    "src": "/research/2512.05955.mp4",
+    "poster": "/research/2512.05955.jpg",
+    "width": 424,
+    "height": 238
+  },
+  "https://openreview.net/pdf?id=SzUgx5r3wy": {
+    "type": "video",
+    "src": "/research/SzUgx5r3wy.mp4",
+    "poster": "/research/SzUgx5r3wy.jpg",
+    "width": 480,
+    "height": 232
+  },
+  "https://arxiv.org/abs/2509.23468": {
+    "type": "video",
+    "src": "/research/2509.23468.mp4",
+    "poster": "/research/2509.23468.jpg",
+    "width": 424,
+    "height": 238
+  },
+  "https://arxiv.org/abs/2512.21898": {
+    "type": "video",
+    "src": "/research/2512.21898.mp4",
+    "poster": "/research/2512.21898.jpg",
+    "width": 292,
+    "height": 292
+  },
+  "https://arxiv.org/abs/2611.34884": {
+    "type": "video",
+    "src": "/research/2611.34884.mp4",
+    "poster": "/research/2611.34884.jpg",
+    "width": 424,
+    "height": 238
+  },
+  "https://arxiv.org/abs/2611.25061": {
+    "type": "video",
+    "src": "/research/2611.25061.mp4",
+    "poster": "/research/2611.25061.jpg",
+    "width": 292,
+    "height": 292
+  },
+  "https://arxiv.org/abs/2610.24981": {
+    "type": "video",
+    "src": "/research/2610.24981.mp4",
+    "poster": "/research/2610.24981.jpg",
+    "width": 256,
+    "height": 256
+  },
+  "https://arxiv.org/abs/2610.04741": {
+    "type": "video",
+    "src": "/research/2610.04741.mp4",
+    "poster": "/research/2610.04741.jpg",
+    "width": 424,
+    "height": 238
+  },
+  "https://arxiv.org/abs/2607.27599": {
+    "type": "video",
+    "src": "/research/2607.27599.mp4",
+    "poster": "/research/2607.27599.jpg",
+    "width": 524,
+    "height": 294
+  },
+  "https://arxiv.org/abs/2607.15065": {
+    "type": "video",
+    "src": "/research/2607.15065.mp4",
+    "poster": "/research/2607.15065.jpg",
+    "width": 256,
+    "height": 256
+  },
+  "https://arxiv.org/abs/2607.09648": {
+    "type": "video",
+    "src": "/research/2607.09648.mp4",
+    "poster": "/research/2607.09648.jpg",
+    "width": 424,
+    "height": 238
+  },
+  "https://arxiv.org/abs/2510.20607": {
+    "type": "video",
+    "src": "/research/2510.20607.mp4",
+    "poster": "/research/2510.20607.jpg",
+    "width": 480,
+    "height": 300
+  },
+  "https://arxiv.org/abs/2503.05153": {
+    "type": "video",
+    "src": "/research/2503.05153.mp4",
+    "poster": "/research/2503.05153.jpg",
+    "width": 424,
+    "height": 276
+  },
+  "https://arxiv.org/abs/2504.20995": {
+    "type": "video",
+    "src": "/research/2504.20995.mp4",
+    "poster": "/research/2504.20995.jpg",
+    "width": 390,
+    "height": 292
+  },
+  "https://arxiv.org/abs/2503.18938": {
+    "type": "video",
+    "src": "/research/2503.18938.mp4",
+    "poster": "/research/2503.18938.jpg",
+    "width": 424,
+    "height": 212
+  },
+  "https://arxiv.org/abs/2512.10675": {
+    "type": "video",
+    "src": "/research/2512.10675.mp4",
+    "poster": "/research/2512.10675.jpg",
+    "width": 424,
+    "height": 286
+  },
+  "https://arxiv.org/abs/2510.07670": {
+    "type": "video",
+    "src": "/research/2510.07670.mp4",
+    "poster": "/research/2510.07670.jpg",
+    "width": 424,
+    "height": 244
+  }
+}

@@ -4,7 +4,6 @@ import yaml from "@rollup/plugin-yaml";
 import sitemap from "@astrojs/sitemap";
 import svelte from "@astrojs/svelte";
 import UnoCSS from "unocss/astro";
-import swup from "@swup/astro";
 import icon from "astro-icon";
 import github_light from "shiki/themes/github-light.mjs"
 
@@ -115,12 +114,6 @@ export default defineConfig({
   integrations: [
     svelte(),
     sitemap(),
-    swup({
-      globalInstance: true,
-      preload: false,
-      smoothScrolling: false,
-      progress: true
-    }),
     UnoCSS({
       injectReset: "@unocss/reset/normalize.css"
     }),

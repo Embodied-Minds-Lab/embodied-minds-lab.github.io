@@ -27,7 +27,7 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_UR
 						<!-- Left side: Image -->
 						<div class="person-image">
 							{person.image ? (
-								<img src={`${baseUrl}${person.image.replace(/^\//, '')}`} alt={person.name} loading="lazy" />
+								<img src={`${baseUrl}${person.image.replace(/^\//, '')}`} alt={person.name} loading="lazy" decoding="async" />
 							) : (
 								<div class="image-placeholder">
 									<span>{person.name.split(' ').map(n => n[0]).join('')}</span>
@@ -45,7 +45,7 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_UR
 									<p>{person.bio}</p>
 									<p>{person.research}</p>
 								</div>
-								<button class="show-more-btn" aria-label="Show more">Show more</button>
+								<button type="button" class="show-more-btn" aria-expanded="false">Show more</button>
 							</div>
 
 							<!-- Links -->
@@ -62,7 +62,7 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_UR
 										<span>Email</span>
 									</a>
 								)}
-								{person.links.resume && (
+								{"resume" in person.links && typeof person.links.resume === "string" && (
 									<a href={person.links.resume} target="_blank" rel="noopener noreferrer" class="person-link">
 										<Icon name="lucide:file-search" size={16} />
 										<span>Résumé</span>
@@ -185,7 +185,7 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_UR
 	}
 
 	.person-bio {
-		max-height: 6.4rem;
+		max-height: var(--bio-limit, none);
 		overflow: hidden;
 		position: relative;
 		transition: max-height 0.3s ease;
@@ -354,3 +354,24 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_UR
 		}
 	}
 </style>
+
+<script>
+	for (const container of document.querySelectorAll<HTMLElement>(".person-bio-container")) {
+		const bio = container.querySelector<HTMLElement>(".person-bio")!;
+		const toggle = container.querySelector<HTMLButtonElement>(".show-more-btn")!;
+		bio.style.setProperty("--bio-limit", "6.4rem");
+		const measure = () => {
+			if (!bio.classList.contains("expanded")) {
+				container.classList.toggle("has-overflow", bio.scrollHeight > bio.clientHeight);
+			}
+		};
+		toggle.addEventListener("click", () => {
+			const expanded = bio.classList.toggle("expanded");
+			toggle.setAttribute("aria-expanded", String(expanded));
+			toggle.textContent = expanded ? "Show less" : "Show more";
+			measure();
+		});
+		new ResizeObserver(measure).observe(bio);
+		document.fonts.ready.then(measure);
+	}
+</script>

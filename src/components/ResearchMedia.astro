@@ -1,0 +1,29 @@
+---
+import type { LabPaper } from "$utils/labPapers";
+import { getMedia } from "$utils/researchMedia";
+interface Props { paper: LabPaper; priority?: boolean }
+const { paper, priority = false } = Astro.props;
+const media = getMedia(paper);
+const { src, poster, alt, width, height, type } = media;
+const label = type === "video" ? "video" : type === "animation" ? "animation" : "figure";
+---
+<div class:list={["clip", { "paper-figure": type === "figure" }]} data-type={type}
+	data-src={src} data-title={paper.title}
+	style={`aspect-ratio:${width}/${height};--preview-width:${Math.round(150*width/height)}px`}>
+	<img {width} {height} src={poster || src} alt={alt || "Demo for " + paper.title}
+		loading={priority ? "eager" : "lazy"} fetchpriority={priority ? "high" : "auto"} decoding="async" />
+	{type === "video" && <video {width} {height} muted loop playsinline preload="none" aria-hidden="true"></video>}
+	<button hidden type="button" class="enlarge" title={"Enlarge " + label} aria-haspopup="dialog"
+		aria-label={`Enlarge ${label} for ${paper.title}`}>
+		<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 8V2h6v2H4v4zM12 2h6v6h-2V4h-4zM2 12h2v4h4v2H2zM16 12h2v6h-6v-2h4z"/></svg>
+	</button>
+	{type !== "figure" && (
+		<button hidden type="button" class="playstate" aria-label={"Play preview of " + paper.title}>
+			<svg aria-hidden="true" viewBox="0 0 20 20">
+				<path class="pause-icon" d="M4 3h4v14H4zM12 3h4v14h-4z"/>
+				<path class="play-icon" d="M5 2l13 8-13 8z"/>
+			</svg>
+		</button>
+	)}
+	<noscript><a href={src}>Open {label}</a></noscript>
+</div>

@@ -1,435 +1,198 @@
 ---
-import { getCollection } from "astro:content";
 import { i18n } from "astro:config/client";
+import { getRelativeLocaleUrl } from "astro:i18n";
 import Base from "$layouts/Base.astro";
-import Icon from "$components/Icon.astro";
-import { normalizeVenue, selectPublications, sortPublications } from "$utils/publications";
-import i18nit from "$i18n";
+import ResearchMedia from "$components/ResearchMedia.astro";
+import MediaControls from "$components/MediaControls.astro";
+import MediaViewer from "$components/MediaViewer.astro";
+import { getLabPapers, type LabPaper } from "$utils/labPapers";
+import { hasMedia } from "$utils/researchMedia";
+import "$styles/catalog.css";
 
 export async function getStaticPaths() {
-	// Create path for each locale, omitting default locale from URL
 	return i18n!.locales.map(locale => ({ params: { locale: locale == i18n?.defaultLocale ? undefined : (locale as string) } }));
 }
 
 const { locale = i18n!.defaultLocale } = Astro.params;
+const papers = await getLabPapers(locale);
+const byYear = new Map<number, LabPaper[]>();
+for (const paper of papers) {
+	if (!byYear.has(paper.year)) byYear.set(paper.year, []);
+	byYear.get(paper.year)!.push(paper);
+}
 
-const t = i18nit(locale);
-const baseUrl = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + '/';
+const modes = ["All", "Selected", "Conferences", "Preprints", "Other", "Videos"];
+const priority = ["ICLR", "NeurIPS", "CoRL", "ICML", "RSS", "CVPR", "ICCV", "ECCV", "CoLM", "ICRA", "IROS", "ACL", "Findings of EMNLP", "ISPASS", "RA-L", "Tutorial", "Technical Report", "arXiv"];
+const available = new Set(papers.map(paper => paper.venue));
+const venues = [...priority.filter(venue => available.delete(venue)), ...Array.from(available).sort()];
 
-const publications = await getCollection("publications", publication => !publication.data.draft);
-
-const SHOW_AWARDS = false;
-
-// Priority venues to show at the top of the filter sidebar (display order, independent of sort order)
-const priorityVenues = ["arXiv Preprint", "NeurIPS", "ICLR", "ICML", "RSS", "CoRL", "CVPR", "ICCV", "ECCV", "CoLM"];
-
-// Selected lab publications are pinned to the top of the grid in their own order; the rest follow by date
-const selectedPublications = selectPublications(publications);
-const sortedPublications = [...selectedPublications, ...sortPublications(publications.filter(pub => pub.data.selected === undefined))];
-
-// Build deduplicated, normalized venue list for the filter sidebar
-const years = Array.from(new Set(publications.map(pub => pub.data.year))).sort((a, b) => b - a);
-const allVenues = Array.from(new Set(publications.map(pub => normalizeVenue(pub.data.venue)).filter(Boolean)));
-const topVenues = priorityVenues.filter(v => allVenues.includes(v));
-const otherVenues = allVenues.filter(v => !priorityVenues.includes(v)).sort();
-const venues = [...topVenues, ...otherVenues];
+function resources(paper: LabPaper) {
+	return [
+		{ url: paper.paper, label: "Paper" },
+		{ url: paper.website, label: "Project" },
+		{ url: paper.blog, label: "Blog" },
+		{ url: paper.code, label: paper.codeLabel || "Code" },
+		{ url: paper.post, label: "Post on X" }
+	].filter(link => link.url);
+}
 ---
 
-<Base title={t("navigation.publications") || "Publications"} {locale}>
-	<main class="flex flex-col grow">
-		<h1 class="text-3xl font-bold mb-8">Publications</h1>
+<Base title="Publications" {locale}>
+	<main id="publications" class="grow" aria-labelledby="catalog-title">
+		<div class="cat-head">
+			<div class="pub-heading">
+				<h2 id="catalog-title">Publications</h2>
+				<MediaControls />
+			</div>
+			<label class="find-box">
+				<svg viewBox="0 0 24 24" width="17" height="17" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true">
+					<circle cx="10" cy="10" r="6.8" />
+					<path d="M15 15L21 21" stroke-linecap="round" />
+				</svg>
+				<input type="search" aria-label="Search by title, author or venue" placeholder="Title, author or venue" autocomplete="off" />
+			</label>
+		</div>
 
-		<div class="publications-container">
-			<!-- Publications Grid -->
-			<div class="publications-main">
-				<div class="publications-grid">
-					{sortedPublications.map((pub) => (
-						<article class="publication-card" data-year={pub.data.year} data-venue={normalizeVenue(pub.data.venue)} data-selected={pub.data.selected !== undefined ? "true" : "false"}>
-						<div class="publication-image">
-							{pub.data.selected !== undefined && <span class="selected-badge">Selected</span>}
-							{pub.data.image ? (
-								<img src={`${baseUrl}${pub.data.image.replace(/^\//, '')}`} alt={pub.data.title} loading="lazy" />
-							) : (
-								<div class="placeholder-image">
-									<span class="year-badge">{pub.data.year}</span>
+		<div class="filterbar">
+			<div role="group" aria-label="Publication type" class="modes">
+				{modes.map(label => (
+					<button type="button" data-mode={label.toLowerCase()} aria-pressed={label === "All"}>{label}</button>
+				))}
+			</div>
+			<div class="limits">
+				<select id="pub-year" aria-label="Year">
+					<option value="">All years</option>
+					{Array.from(byYear.keys()).map(year => <option value={year}>{year}</option>)}
+				</select>
+				<select id="pub-venue" aria-label="Venue">
+					<option value="">All venues</option>
+					{venues.map(venue => <option value={venue}>{venue}</option>)}
+				</select>
+			</div>
+		</div>
+		<div class="results">
+			<output aria-live="polite">{papers.length} publications</output>
+			<button type="button" id="pub-reset" hidden>Clear filters</button>
+		</div>
+		<div class="empty" hidden>No papers match these filters.</div>
+
+		{Array.from(byYear, ([year, group]) => (
+			<section class="catyear">
+				<h3>{year} <span>{group.length} {group.length === 1 ? "paper" : "papers"}</span></h3>
+				{group.map(paper => {
+					const media = hasMedia(paper);
+					return (
+						<article class:list={["entry", { "has-media": media }]} data-year={year} data-kind={paper.kind}
+							data-venue={paper.venue} data-pick={paper.selected} data-terms={paper.searchTerms}>
+							{media && <ResearchMedia {paper} />}
+							<div class="entry-info">
+								<div class="pub-venue">
+									{paper.venue === "arXiv" ? "arXiv preprint" : paper.venue}
+									{paper.track && <small>{paper.track}</small>}
+									{paper.award && <small>{paper.award}</small>}
+									{paper.selected !== undefined && <small class="pick">Selected</small>}
 								</div>
-							)}
-						</div>
-							
-							<div class="publication-content">
-								<h2 class="publication-title">{pub.data.title}</h2>
-								
-							<p class="publication-venue">
-								<strong>{normalizeVenue(pub.data.venue)}</strong>
-								{pub.data.year && ` • ${pub.data.year}`}
-								{SHOW_AWARDS && pub.data.award && <span class="award-badge">{pub.data.award}</span>}
-							</p>
-								
-								<p class="publication-authors">
-									{pub.data.authors.join(', ')}
-								</p>
-								
-								{(pub.data.paper || pub.data.website || pub.data.code) && (
-									<div class="publication-links">
-										{pub.data.paper && (
-											<a href={pub.data.paper} target="_blank" rel="noopener noreferrer" class="pub-link">
-												<Icon name="lucide:file-text" size={16} />
-												<span>Paper</span>
-											</a>
-										)}
-										{pub.data.website && (
-											<a href={pub.data.website} target="_blank" rel="noopener noreferrer" class="pub-link">
-												<Icon name="lucide:globe" size={16} />
-												<span>Website</span>
-											</a>
-										)}
-										{pub.data.code && (
-											<a href={pub.data.code} target="_blank" rel="noopener noreferrer" class="pub-link">
-												<Icon name="lucide:code" size={16} />
-												<span>Code</span>
-											</a>
-										)}
+								<div>
+									<h4><a href={paper.website || paper.paper} target="_blank" rel="noopener noreferrer">{paper.title}</a></h4>
+									{paper.question && <p class="research-q">{paper.question}</p>}
+									{paper.authors.length > 7 ? (
+										<details class="byline">
+											<summary>
+												<span class="short-list">{paper.authors.slice(0, 4).join(", ")} <span>+ {paper.authors.length - 4} authors</span></span>
+												<span class="shrink-list">Show fewer authors −</span>
+											</summary>
+											<div>{paper.authors.join(", ")}</div>
+										</details>
+									) : <div class="byline">{paper.authors.join(", ")}</div>}
+									<div class="pub-links">
+										{resources(paper).map(({ url, label }) => (
+											<a href={url} target="_blank" rel="noopener noreferrer">{label}</a>
+										))}
 									</div>
-								)}
+								</div>
 							</div>
 						</article>
-					))}
-				</div>
-			</div>
-
-			<!-- Sidebar on the right -->
-			<aside class="publications-sidebar">
-				{selectedPublications.length > 0 && (
-					<section class="filter-section">
-						<div class="filter-group">
-							<label class="filter-label">
-								<input type="checkbox" class="filter-checkbox selected-filter" />
-								<span>Selected Lab Publications</span>
-							</label>
-						</div>
-					</section>
-				)}
-
-				<section class="filter-section">
-					<h3>Venue</h3>
-					<div class="filter-group filter-scrollable">
-						{venues.map((venue) => (
-							<label class="filter-label">
-								<input type="checkbox" class="filter-checkbox venue-filter" data-value={venue} />
-								<span>{venue}</span>
-							</label>
-						))}
-					</div>
-				</section>
-
-				<section class="filter-section">
-					<h3>Year</h3>
-					<div class="filter-group filter-scrollable">
-						{years.map((year) => (
-							<label class="filter-label">
-								<input type="checkbox" class="filter-checkbox year-filter" data-value={year} />
-								<span>{year}</span>
-							</label>
-						))}
-					</div>
-				</section>
-			</aside>
+					);
+				})}
+			</section>
+		))}
+		<div class="cat-foot">
+			<a href={getRelativeLocaleUrl(locale)}>Back to the lab homepage</a>
 		</div>
 	</main>
+	<MediaViewer />
 </Base>
 
-<style>
-	.publications-container {
-		display: grid;
-		grid-template-columns: 1fr 200px;
-		gap: 3rem;
-		width: 100%;
-	}
-
-	/* Sidebar Styles - Clean and minimal */
-	.publications-sidebar {
-		position: sticky;
-		top: 1rem;
-		height: fit-content;
-	}
-
-	.filter-section {
-		display: flex;
-		flex-direction: column;
-		gap: 0.5rem;
-		margin-bottom: 1.5rem;
-	}
-
-	.filter-section h3 {
-		font-size: 1rem;
-		font-weight: 600;
-		color: var(--primary-color);
-		margin: 0 0 0.25rem 0;
-	}
-
-	.filter-group {
-		display: flex;
-		flex-direction: column !important;
-		gap: 0.4rem;
-		width: 100%;
-	}
-
-	.filter-scrollable {
-		max-height: 250px;
-		overflow-y: auto;
-		overflow-x: hidden;
-		padding-right: 0.5rem;
-	}
-
-	.filter-label {
-		display: flex !important;
-		flex-direction: row !important;
-		align-items: center;
-		gap: 0.5rem;
-		cursor: pointer;
-		font-size: 0.875rem;
-		color: var(--secondary-color);
-		user-select: none;
-		padding: 0.15rem 0;
-		white-space: nowrap;
-		width: 100%;
-	}
-
-	.filter-label:hover {
-		color: var(--primary-color);
-	}
-
-	.filter-label span {
-		flex: 1;
-		text-decoration: underline;
-		text-decoration-color: transparent;
-		text-underline-offset: 2px;
-		transition: text-decoration-color 0.15s ease;
-	}
-
-	.filter-label:hover span {
-		text-decoration-color: var(--primary-color);
-	}
-
-	.filter-checkbox {
-		cursor: pointer;
-		margin: 0;
-		width: 14px;
-		height: 14px;
-		flex-shrink: 0;
-		accent-color: var(--primary-color);
-	}
-
-	/* Publications Grid */
-	.publications-main {
-		min-width: 0;
-	}
-
-	.publications-grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-		gap: 2rem;
-		width: 100%;
-	}
-
-	.publication-card {
-		display: flex;
-		flex-direction: column;
-		background: var(--background-color);
-		border: 1px solid var(--shadow-color);
-		border-radius: 8px;
-		overflow: hidden;
-		transition: transform 0.2s ease, box-shadow 0.2s ease;
-	}
-
-	.publication-card:hover {
-		transform: translateY(-4px);
-		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-	}
-
-	/* Selected lab publications: same card, crimson outline and a small label */
-	.publication-card[data-selected="true"] {
-		border-color: #A51C30;
-		box-shadow: 0 0 0 1px #A51C30;
-	}
-
-	.publication-card[data-selected="true"]:hover {
-		box-shadow: 0 0 0 1px #A51C30, 0 4px 12px rgba(0, 0, 0, 0.1);
-	}
-
-	.selected-badge {
-		position: absolute;
-		top: 0.6rem;
-		left: 0.6rem;
-		z-index: 1;
-		padding: 0.15rem 0.55rem;
-		background: #A51C30;
-		color: #fff;
-		font-size: 0.75rem;
-		font-weight: 600;
-		letter-spacing: 0.02em;
-		border-radius: 4px;
-	}
-
-	.publication-image {
-		width: 100%;
-		aspect-ratio: 16 / 9;
-		overflow: hidden;
-		background: var(--block-color);
-		position: relative;
-	}
-
-	.publication-image img {
-		width: 100%;
-		height: 100%;
-		object-fit: contain;
-	}
-
-	.placeholder-image {
-		width: 100%;
-		height: 100%;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		background: linear-gradient(135deg, var(--block-color) 0%, var(--shadow-color) 100%);
-	}
-
-	.year-badge {
-		font-size: 2rem;
-		font-weight: bold;
-		color: var(--secondary-color);
-	}
-
-	.publication-content {
-		padding: 1.25rem;
-		display: flex;
-		flex-direction: column;
-		gap: 0.75rem;
-		flex-grow: 1;
-	}
-
-	.publication-title {
-		font-size: 1.1rem;
-		font-weight: 600;
-		line-height: 1.4;
-		color: var(--primary-color);
-		margin: 0;
-	}
-
-	.publication-venue {
-		font-size: 0.9rem;
-		color: var(--secondary-color);
-		margin: 0;
-	}
-
-	.award-badge {
-		display: inline-block;
-		padding: 0.15rem 0.5rem;
-		margin-left: 0.5rem;
-		background-color: #ffe5e5;
-		color: #A51C30;
-		font-weight: 600;
-		font-size: 0.85rem;
-		border-radius: 4px;
-	}
-
-	.publication-authors {
-		font-size: 0.85rem;
-		color: var(--remark-color);
-		line-height: 1.5;
-		margin: 0;
-	}
-
-	.publication-links {
-		display: flex;
-		gap: 0.75rem;
-		flex-wrap: wrap;
-		margin-top: auto;
-		padding-top: 0.5rem;
-	}
-
-	.pub-link {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4rem;
-		padding: 0.35rem 0.85rem;
-		background: var(--block-color);
-		color: #A51C30;
-		text-decoration: none;
-		border-radius: 4px;
-		font-size: 0.85rem;
-		font-weight: 500;
-		transition: background 0.2s ease, transform 0.1s ease;
-	}
-
-	.pub-link:hover {
-		background: var(--shadow-color);
-		transform: scale(1.05);
-	}
-
-	.pub-link figure {
-		margin: 0;
-		line-height: 0;
-	}
-
-	/* Mobile Responsive */
-	@media (max-width: 1024px) {
-		.publications-container {
-			grid-template-columns: 1fr;
-		}
-
-		.publications-sidebar {
-			position: relative;
-			top: 0;
-			order: -1;
-			margin-bottom: 2rem;
-		}
-
-		.filter-section {
-			margin-bottom: 1.5rem;
-		}
-
-		.filter-scrollable {
-			max-height: 150px;
-		}
-	}
-
-	@media (max-width: 768px) {
-		.publications-grid {
-			grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-			gap: 1.5rem;
-		}
-
-		.publication-content {
-			padding: 1rem;
-		}
-
-		.publication-title {
-			font-size: 1rem;
-		}
-
-		.filter-label {
-			font-size: 0.85rem;
-		}
-	}
-</style>
-
 <script>
-	const cards = Array.from(document.querySelectorAll<HTMLElement>('.publication-card'));
+	const catalog = document.querySelector<HTMLElement>("#publications")!;
+	const query = catalog.querySelector<HTMLInputElement>(".find-box input")!;
+	const year = catalog.querySelector<HTMLSelectElement>("#pub-year")!;
+	const venue = catalog.querySelector<HTMLSelectElement>("#pub-venue")!;
+	const output = catalog.querySelector("output")!;
+	const reset = catalog.querySelector<HTMLButtonElement>("#pub-reset")!;
+	const empty = catalog.querySelector<HTMLElement>(".empty")!;
+	const buttons = catalog.querySelectorAll<HTMLButtonElement>(".modes button");
 
-	function applyFilters() {
-		const checkedVenues = Array.from(document.querySelectorAll<HTMLInputElement>('.venue-filter:checked')).map(el => el.dataset.value!);
-		const checkedYears = Array.from(document.querySelectorAll<HTMLInputElement>('.year-filter:checked')).map(el => el.dataset.value!);
-		const selectedOnly = document.querySelector<HTMLInputElement>('.selected-filter')?.checked ?? false;
-
-		for (const card of cards) {
-			const venueMatch = checkedVenues.length === 0 || checkedVenues.includes(card.dataset.venue!);
-			const yearMatch = checkedYears.length === 0 || checkedYears.includes(card.dataset.year!);
-			const selectedMatch = !selectedOnly || card.dataset.selected === 'true';
-			card.style.display = venueMatch && yearMatch && selectedMatch ? '' : 'none';
-		}
+	function fold(value: string) {
+		return value.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 	}
 
-	document.querySelectorAll('.filter-checkbox').forEach(cb => cb.addEventListener('change', applyFilters));
-</script>
+	// Index the rendered text once. The original names remain searchable in collapsed bylines.
+	const groups = Array.from(catalog.querySelectorAll<HTMLElement>(".catyear"), section => ({
+		section,
+		count: section.querySelector("h3 span")!,
+		items: Array.from(section.querySelectorAll<HTMLElement>(".entry"), entry => ({
+			entry,
+			video: !!entry.querySelector('.clip[data-type="video"]'),
+			text: fold([
+				entry.dataset.terms, entry.dataset.venue, entry.dataset.year,
+				entry.querySelector("h4")!.textContent,
+				entry.querySelector(".byline > div, div.byline")!.textContent,
+			].join(" ")),
+		})),
+	}));
+	const total = groups.reduce((sum, group) => sum + group.items.length, 0);
+	let mode = "all";
 
+	function filter() {
+		const words = fold(query.value).split(" ").filter(Boolean);
+		const active = mode !== "all" || !!(words.length || year.value || venue.value);
+		let count = 0;
+		for (const group of groups) {
+			let matches = 0;
+			for (const { entry, video, text } of group.items) {
+				const data = entry.dataset;
+				const typeMatches = mode === "all" || mode === data.kind ||
+					(mode === "videos" && video) || (mode === "selected" && !!data.pick);
+				const visible = typeMatches && (!year.value || year.value === data.year) &&
+					(!venue.value || venue.value === data.venue) && words.every(word => word.length <= 3 ? (" " + text).includes(" " + word) : text.includes(word));
+				if (entry.hidden === visible) entry.hidden = !visible;
+				if (visible) matches++;
+			}
+			group.section.hidden = matches === 0;
+			group.count.textContent = matches === 1 ? "1 paper" : matches + " papers";
+			count += matches;
+		}
+
+		buttons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.mode === mode)));
+		catalog.classList.toggle("show-picked", mode === "selected");
+		output.textContent = (active ? count + " of " + total : total) + " publications";
+		reset.hidden = !active;
+		empty.hidden = count !== 0;
+	}
+
+	buttons.forEach(button => button.addEventListener("click", () => {
+		mode = button.dataset.mode!;
+		filter();
+	}));
+	query.addEventListener("input", filter);
+	year.addEventListener("change", filter);
+	venue.addEventListener("change", filter);
+	reset.addEventListener("click", () => {
+		mode = "all";
+		query.value = year.value = venue.value = "";
+		filter();
+		query.focus({ preventScroll: true });
+	});
+	filter();
+</script>

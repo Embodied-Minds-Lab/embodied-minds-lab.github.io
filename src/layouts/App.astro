@@ -19,7 +19,8 @@ const baseUrl = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_UR
 // Normalize to exactly one trailing slash, matching both the site's
 // `trailingSlash: "always"` config and what GitHub Pages actually serves — so the
 // canonical URL never points at a URL that redirects.
-const canonical = new URL(Astro.url.pathname.replace(/\/+$/, "") + "/", Astro.site);
+const errorPage = /^\/(404|500)(?:\.html)?\/?$/.test(Astro.url.pathname);
+const canonical = new URL(errorPage ? "/" + subtitle + ".html" : Astro.url.pathname.replace(/\/+$/, "") + "/", Astro.site);
 
 const full_title = `${subtitle ? `${subtitle} | ` : ""}${title}`;
 
@@ -62,6 +63,7 @@ const organization = {
 		{googleSiteVerification && <meta name="google-site-verification" content={googleSiteVerification} />}
 
 	<link rel="canonical" href={canonical} />
+	{errorPage && <meta name="robots" content="noindex" />}
 
 	<meta property="og:site_name" content={title} />
 	<meta property="og:title" content={full_title} />
@@ -91,15 +93,13 @@ const organization = {
 
 	<script type="application/ld+json" is:inline set:html={JSON.stringify(organization)} />
 
-		<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@200..900&family=Noto+Serif:ital,wght@1,200..900&family=Playwrite+MX:wght@100..400&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
-		<link rel="preload" as="style" href="https://fontsapi.zeoseven.com/442/main/result.css" onload="this.onload=null;this.rel='stylesheet'" />
-		<link rel="preload" as="style" href="https://fontsapi.zeoseven.com/556/main/result.css" onload="this.onload=null;this.rel='stylesheet'" />
-		<link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.4/katex.min.css" onload="this.onload=null;this.rel='stylesheet'" />
+		<link rel="preload" as="font" href={baseUrl + "fonts/noto-serif-sc-400.woff2"} type="font/woff2" crossorigin="anonymous" />
+		{article && <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.4/katex.min.css" />}
 
-		{(Astro.currentLocale === "zh-hk" || Astro.currentLocale === "zh-mo") && <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Serif+HK:wght@200..900&display=swap" onload="this.onload=null;this.rel='stylesheet'" />}
-		{Astro.currentLocale === "zh-tw" && <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@200..900&display=swap" onload="this.onload=null;this.rel='stylesheet'" />}
-		{Astro.currentLocale === "ja" && <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@200..900&display=swap" onload="this.onload=null;this.rel='stylesheet'" />}
-		{Astro.currentLocale === "ko" && <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@200..900&display=swap" onload="this.onload=null;this.rel='stylesheet'" />}
+		{(Astro.currentLocale === "zh-hk" || Astro.currentLocale === "zh-mo") && <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+HK:wght@200..900&display=swap" />}
+		{Astro.currentLocale === "zh-tw" && <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@200..900&display=swap" />}
+		{Astro.currentLocale === "ja" && <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@200..900&display=swap" />}
+		{Astro.currentLocale === "ko" && <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@200..900&display=swap" />}
 
 		<script is:inline>
 			// Always use light theme
@@ -114,37 +114,12 @@ const organization = {
 					function gtag() { window.dataLayer.push(arguments); }
 					window.gtag = gtag;
 					gtag("js", new Date());
-					// Disable automatic page_view — we send it manually so Swup transitions are tracked.
-					gtag("config", gaId, { send_page_view: false });
+					gtag("config", gaId);
 
 					(function () {
-						if (window.__gaTrackingInit) return;
-						window.__gaTrackingInit = true;
-
-						function sendPageView() {
-							gtag("event", "page_view", {
-								page_title: document.title,
-								page_location: window.location.href,
-								page_path: window.location.pathname + window.location.search,
-							});
-						}
-
-						// Initial pageview (full document load).
-						sendPageView();
-
-						// Re-send on every Swup client-side navigation.
-						function bindSwupPageView() {
-							if (!window.swup || !window.swup.hooks) return false;
-							window.swup.hooks.on("page:view", sendPageView);
-							return true;
-						}
-						if (!bindSwupPageView()) {
-							document.addEventListener("swup:enable", bindSwupPageView);
-						}
-
 						var FILE_EXT = /\.(pdf|bib|zip|tar|gz|csv|txt|doc|docx|ppt|pptx|xls|xlsx|json|mp4|mov|wav|mp3)(\?.*)?$/i;
 
-						// Delegated click handler — capture-phase so it survives Swup DOM swaps without rebinding.
+						// Delegated click handler.
 						document.addEventListener("click", function (event) {
 							var target = event.target;
 							if (!(target instanceof Element)) return;
@@ -192,14 +167,14 @@ const organization = {
 								});
 							}
 
-							// Publication card click — fires when user clicks anywhere inside an .publication-card link.
-							var card = link.closest(".publication-card");
+							// Publication card click.
+							var card = link.closest(".entry, .work, .publication-card");
 							if (card) {
 								gtag("event", "publication_click", {
-									publication_title: (card.querySelector(".publication-title") || {}).textContent || undefined,
+									publication_title: (card.querySelector("h4, h3, .publication-title") || {}).textContent || undefined,
 									publication_year: card.getAttribute("data-year") || undefined,
 									publication_venue: card.getAttribute("data-venue") || undefined,
-									link_kind: link.classList.contains("pub-link") ? (linkText || "pub-link") : "card",
+									link_kind: link.closest(".resources, .pub-links, .pub-link") ? (linkText || "pub-link") : "card",
 									link_url: url.href,
 								});
 							}
@@ -207,7 +182,6 @@ const organization = {
 
 						// Scroll depth tracking — fires once each at 25/50/75/100% per page.
 						var depthHit = { 25: false, 50: false, 75: false, 100: false };
-						function resetDepth() { depthHit = { 25: false, 50: false, 75: false, 100: false }; }
 						function onScroll() {
 							var doc = document.documentElement;
 							var scrollTop = window.scrollY || doc.scrollTop || 0;
@@ -235,15 +209,6 @@ const organization = {
 							}, 250);
 						}, { passive: true });
 
-						// Reset scroll depth on each Swup navigation.
-						function bindSwupScrollReset() {
-							if (!window.swup || !window.swup.hooks) return false;
-							window.swup.hooks.on("page:view", resetDepth);
-							return true;
-						}
-						if (!bindSwupScrollReset()) {
-							document.addEventListener("swup:enable", bindSwupScrollReset);
-						}
 					})();
 				</script>
 			</>

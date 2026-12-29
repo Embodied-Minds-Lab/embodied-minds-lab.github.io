@@ -3,8 +3,6 @@ import { i18n } from "astro:config/client";
 import { getCollection } from "astro:content";
 import Base from "$layouts/Base.astro";
 import Icon from "$components/Icon.astro";
-import Sensitive from "$components/Sensitive.svelte";
-import i18nit from "$i18n";
 
 export async function getStaticPaths() {
 	// Get all publications excluding drafts
@@ -22,7 +20,14 @@ export async function getStaticPaths() {
 const { locale = i18n!.defaultLocale } = Astro.params;
 const { publication } = Astro.props;
 
-const t = i18nit(locale);
+const { paper, link, website, code, codeLabel, blog, post } = publication.data;
+const resources = [
+	{ href: paper || link, label: "Paper" },
+	{ href: website, label: "Project" },
+	{ href: code, label: codeLabel || "Code" },
+	{ href: blog, label: "Blog" },
+	{ href: post, label: "Post on X" }
+].filter(item => item.href);
 
 // Structured data so each paper reads as a citation to search engines and AI
 // retrieval rather than untyped HTML.
@@ -37,7 +42,7 @@ const scholarly_article = {
 	url: new URL(Astro.url.pathname.replace(/\/+$/, "") + "/", Astro.site).href,
 	...(publication.data.doi && { identifier: `https://doi.org/${publication.data.doi}` }),
 	...(publication.data.paper && { sameAs: publication.data.paper }),
-	...(publication.data.tags?.length && { keywords: publication.data.tags.join(", ") })
+	...(!!publication.data.tags?.length && { keywords: publication.data.tags.join(", ") })
 };
 ---
 
@@ -46,17 +51,17 @@ const scholarly_article = {
 		<script type="application/ld+json" is:inline set:html={JSON.stringify(scholarly_article)} />
 		<header class="flex flex-col gap-4">
 			<h1 class="text-3xl">{publication.data.title}</h1>
-			<div class="flex flex-col gap-3 sm:flex-row children:(flex items-center gap-1 text-3.5 c-secondary)">
+			<div class="paper-info flex flex-wrap gap-3 children:(flex items-center gap-1 text-3.5 c-secondary)">
 				{
 					<span>
 						<Icon name="lucide:users" />
-						<span set:html={publication.data.authors.join(", ")} />
+						<span>{publication.data.authors.join(", ")}</span>
 					</span>
 				}
 				{
 					<span>
 						<Icon name="lucide:building" />
-						{publication.data.venue}
+						{[publication.data.venue, publication.data.track].filter(Boolean).join(" · ")}
 					</span>
 				}
 			{
@@ -74,7 +79,7 @@ const scholarly_article = {
 				)
 			}
 				{
-					publication.data.tags?.length && (
+					!!publication.data.tags?.length && (
 						<span>
 							<Icon name="lucide:hash" />
 							{publication.data.tags?.join("; ")}
@@ -93,18 +98,20 @@ const scholarly_article = {
 					</div>
 				)
 			}
-			{
-				publication.data.link && (
-					<div>
-						<strong>Link:</strong> <a href={publication.data.link} target="_blank" rel="noopener noreferrer" class="text-primary underline">View Paper</a>
-					</div>
-				)
-			}
+			<div class="paper-links">
+				{resources.map(({ href, label }) => (
+					<a href={href} target="_blank" rel="noopener noreferrer">{label}</a>
+				))}
+			</div>
 		</section>
 	</main>
 </Base>
 
 <style>
+	.paper-info > span { min-width:0; line-height:1.6; overflow-wrap:anywhere; }
+	.paper-info > span :global(svg) { flex-shrink:0; }
+	.paper-links { display:flex; flex-wrap:wrap; gap:1rem; color:#a51c30; font-weight:600; }
+	.paper-links a:hover { text-decoration:underline; }
 	.award-badge {
 		color: red;
 		font-weight: bold;

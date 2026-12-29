@@ -1,0 +1,20 @@
+---
+import "$styles/researchMedia.css";
+---
+<dialog id="reel" aria-labelledby="reel-title">
+	<div class="reel-head">
+		<h2 id="reel-title"></h2>
+		<button type="button" class="close-viewer" aria-label="Close viewer">
+			<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+				<path d="M4 4L16 16M16 4L4 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+			</svg>
+		</button>
+	</div>
+	<video hidden controls playsinline muted loop preload="none"></video>
+	<div class="figure-scroll" hidden>
+		<button type="button" class="figure-scale" aria-pressed="false" aria-label="Zoom in"><img alt="" /></button>
+	</div>
+</dialog>
+<script>
+	import "$scripts/researchMedia";
+</script>

@@ -78,25 +78,25 @@ Edit `src/data/people.ts` to add, remove, or update lab members:
 }
 ```
 
-Profile images go in `public/people/`.
+Profile images go in `public/people/`. For the homepage, add a small square WebP to `public/people/thumbs/` named after the person's anchor on the People page. The grid falls back to the original profile photo.
 
 ## 📝 Managing Publications
 
-Publications are managed as markdown files in `src/content/publications/en/`.
+Use one Markdown file per paper in `src/content/publications/en/`. Keep existing filenames stable because they determine the public URLs. See `pub_187.md` for a featured paper.
 
-Each publication file should include frontmatter with:
-- title
-- authors
-- venue
-- year
-- links (paper, project page, etc.)
+- Include `title`, `authors`, `venue`, `year`, and the public `paper` URL. Add `website`, `code`, `blog`, and `post` where available.
+- Set `lab: true` and `draft: false` for publicly attributed lab work approved for the list and feed. Older non-draft records retain their standalone pages. Keep confidential submissions out of this public repository.
+- Use `venue: "arXiv"` for preprints and `kind: "other"` for journals, tutorials, and reports. Other venues default to conferences.
+- To feature a paper, add a unique positive `selected` rank and a short `question`. Optional `featuredTitle` and `featuredPdf` change the homepage presentation only.
+- For a preview, put the media in `public/research/`. Add its exact paper URL to `src/data/researchMedia.json` with `type` (video, animation, or figure), `src`, `width`, and `height`. Include a static `poster` for motion and descriptive `alt` text for figures or animations. Both pages reuse those files.
 
-New publications can be added by the authors via pull request. Steps are the following:
+Authors can submit new publications by pull request.
+
 - Create a personal fork of the repo
 - Update the remote to track the original repo as upstream (`git remote add upstream git@github.com:Embodied-Minds-Lab/embodied-minds-lab.github.io`)
 - Create a new branch `git checkout -b new_pub`
-- Update your new publication (create a new `.md` file with a unique identifier, and add a corresponding gif or image) 
-- Run locally to confirm there are no issues
+- Create the publication record and add optional preview media.
+- Run `npm run check` and `npm run build`, then review the homepage and Publications.
 - Publish the PR and notify an administrator
 
 ## 🚀 Deployment

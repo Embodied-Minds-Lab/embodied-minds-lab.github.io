@@ -1,3 +1,21 @@
+@font-face {
+	font-family: "Noto Serif SC";
+	font-weight: 400;
+	font-display: swap;
+	src: url("/fonts/noto-serif-sc-400.woff2") format("woff2");
+}
+@font-face {
+	font-family: "Noto Serif SC";
+	font-weight: 600;
+	font-display: swap;
+	src: url("/fonts/noto-serif-sc-600.woff2") format("woff2");
+}
+@font-face {
+	font-family: "Noto Serif SC";
+	font-weight: 700;
+	font-display: swap;
+	src: url("/fonts/noto-serif-sc-700.woff2") format("woff2");
+}
 .light-theme() {
 	--primary-color: #2a2a28;
 	--secondary-color: #50504d;
@@ -33,7 +51,7 @@
 	.light-theme();
 	--serif: "Noto Serif SC", serif;
 	--monospace: "Maple Mono NF CN", monospace;
-	--swup-fade-theme-duration: .15s;
+
 }
 
 :lang(zh-hk),
@@ -79,7 +97,7 @@
 	box-sizing: border-box;
 
 	font-family: inherit;
-	user-select: none;
+
 
 	-webkit-tap-highlight-color: transparent;
 
@@ -105,7 +123,8 @@
 }
 
 html {
-	scroll-behavior: smooth;
+	@media (prefers-reduced-motion: no-preference) { scroll-behavior: smooth; }
+	scroll-padding-top: 5rem;
 
 	overflow-x: clip;
 }

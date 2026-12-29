@@ -66,14 +66,14 @@
 		}
 
 		&[target="_blank"] {
-			.link-icon("", 0.8em, 1px);
+			.link-icon("↗", 0.8em, 1px);
 		}
 
 		&:not([target="_blank"], [data-footnote-ref], [data-footnote-backref]) {
-			.link-icon("", 0.85em, 0.5px);
+			.link-icon("→", 0.85em, 0.5px);
 
 			&[href^="mailto:"] {
-				.link-icon("󱃝", 0.9em, 0px);
+				.link-icon("✉", 0.9em, 0px);
 			}
 		}
 	}
@@ -94,7 +94,7 @@
 				text-decoration: none;
 
 				&::after {
-					content: "󰌷";
+					content: "#";
 					margin: 0rem 0.3rem;
 
 					font-size: 0.8em;
@@ -131,7 +131,7 @@
 			appearance: none;
 
 			&::before {
-				content: "";
+				content: "☐";
 
 				margin-right: 5px;
 
@@ -141,7 +141,7 @@
 			}
 
 			&:checked::before {
-				content: "";
+				content: "☑";
 			}
 		}
 	}

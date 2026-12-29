@@ -4,7 +4,6 @@ import { getCollection } from "astro:content";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { Feed } from "feed";
 import config from "$config";
-import i18nit from "$i18n";
 
 export async function getStaticPaths() {
 	return i18n!.locales.map(locale => ({ params: { locale: locale == i18n?.defaultLocale ? undefined : (locale as string) } }));
@@ -16,7 +15,6 @@ export async function getStaticPaths() {
  */
 export const GET: APIRoute = async ({ site, params }) => {
 	const { locale: language = i18n?.defaultLocale! } = params;
-	const t = i18nit(language);
 
 	// Initialize feed with site metadata and configuration
 	const feed = new Feed({
@@ -27,7 +25,7 @@ export const GET: APIRoute = async ({ site, params }) => {
 		copyright: config.copyright.type == "CC0 1.0"
 			? "CC0 1.0 – No Rights Reserved"
 			: `${config.copyright.type} © ${config.copyright.year} ${typeof config.author == "string" ? config.author : config.author.name}`,
-		image: new URL("favicon-96x96.png", site).toString(),		// Feed image/logo
+		image: new URL("logo.png", site).toString(),		// Feed image/logo
 		favicon: new URL("favicon.ico", site).toString(),			// Feed favicon
 		id: site!.toString(),										// Unique feed identifier
 		link: site!.toString(),										// Feed's associated website
@@ -48,7 +46,7 @@ export const GET: APIRoute = async ({ site, params }) => {
 			(<any>publication).data.timestamp = new Date(publication.data.year, 0, 1);
 
 			// Apply filtering criteria
-			let published = !publication.data.draft;		// Exclude draft posts
+			let published = publication.data.lab && !publication.data.draft;		// Exclude draft posts
 			let localed = language == locale;		// Language filter
 
 			// Include publication only if it passes all filters
