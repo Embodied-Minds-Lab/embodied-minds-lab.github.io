@@ -133,5 +133,23 @@
     "height": 450,
     "alt": "An animated energy curve shows how training and sampling work in an energy-based model.",
     "source": "https://github.com/int-lee/scalable-ebm/blob/main/static/videos/tem_ebm_training_sampling.mp4"
+  },
+  "https://arxiv.org/abs/2406.04806": {
+    "type": "video",
+    "src": "/research/2406.04806.mp4",
+    "poster": "/research/2406.04806.jpg",
+    "width": 800,
+    "height": 600,
+    "alt": "A simulated pusher moves a T-shaped block toward a green target. Blue points show the policy’s planned path.",
+    "source": "/publications/pub_028.gif"
+  },
+  "https://arxiv.org/abs/2411.04987": {
+    "type": "video",
+    "src": "/research/2411.04987.mp4",
+    "poster": "/research/2411.04987.jpg",
+    "width": 320,
+    "height": 196,
+    "alt": "A robot arm moves colored objects on a book in a demonstration of an inferred task.",
+    "source": "/publications/pub_038.gif"
   }
 }

@@ -32,13 +32,16 @@ function comparePapers(a: LabPaper, b: LabPaper) {
 	if (lead || a.year !== b.year) return lead || b.year - a.year;
 
 	const year = archive[a.year];
-	if (a.venue !== b.venue) {
-		const venues = year ? Object.keys(year) : defaultVenues;
-		return rank(venues, a.venue) - rank(venues, b.venue) || a.venue.localeCompare(b.venue, "en");
+	const groups = year ? Object.keys(year) : defaultVenues;
+	const groupFor = (paper: LabPaper) => groups.find(key => year?.[key]?.includes(paper.id)) ?? paper.venue;
+	const groupA = groupFor(a);
+	const groupB = groupFor(b);
+	if (groupA !== groupB) {
+		return rank(groups, groupA) - rank(groups, groupB) || groupA.localeCompare(groupB, "en");
 	}
 
 	// Fall back to newest first for new groups (including ICLR 2027) and preprints.
-	const order = year?.[a.venue] ?? [];
+	const order = year?.[groupA] ?? [];
 	return rank(order, a.id) - rank(order, b.id)
 		|| arxivId(b).localeCompare(arxivId(a), "en")
 		|| a.title.localeCompare(b.title, "en");

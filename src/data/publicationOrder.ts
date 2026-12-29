@@ -1,8 +1,8 @@
 // After the selected papers, follow the personal site's archive order.
 export const leadPapers = ["pub_185", "pub_187"]; // Energy-Based Reasoners, RAX
 
-// Venue keys follow the order in each year's archive. List IDs only where
-// editorial ordering is needed. New papers stay in their venue automatically.
+// Groups follow the personal archive. Explicit IDs can split a venue across
+// the year. Unlisted papers use their venue as the group.
 export const archive: Record<number, Record<string, string[]>> = {
 	2026: {
 		Tutorial: [],
@@ -32,13 +32,19 @@ export const archive: Record<number, Record<string, string[]>> = {
 	},
 	2025: {
 		arXiv: [],
+		"Fall reports": ["pub_106"], // Gemini Robotics 1.5 precedes NeurIPS
 		NeurIPS: ["pub_008", "pub_009", "pub_107", "pub_011", "pub_012", "pub_013", "pub_014", "pub_015"],
+		JAIR: [],
+		"T-RO": [],
 		"Technical Report": ["pub_108", "pub_109"],
 		CoLM: [],
 		ICCV: [],
 		IROS: [],
 		ICML: ["pub_023", "pub_024", "pub_025"],
 		ISPASS: [],
-		ICLR: []
+		CVPR: [],
+		ICRA: ["pub_028", "pub_029", "pub_030"],
+		ICLR: ["pub_031", "pub_032", "pub_033", "pub_034", "pub_035", "pub_036"],
+		"IEEE Aerospace": []
 	}
 };
