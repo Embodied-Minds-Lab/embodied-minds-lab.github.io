@@ -220,7 +220,8 @@
 	contain-intrinsic-block-size: auto 442px;
 }
 .publication-card[data-pick] {
-	border-top: 3px solid var(--claret);
+	border-color: var(--claret);
+	border-width: 4px 2px 2px;
 }
 .publication-image {
 	position: relative;
