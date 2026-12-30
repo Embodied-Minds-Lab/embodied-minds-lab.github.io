@@ -151,5 +151,14 @@
     "height": 196,
     "alt": "A robot arm moves colored objects on a book in a demonstration of an inferred task.",
     "source": "/publications/pub_038.gif"
+  },
+  "https://arxiv.org/abs/2406.19298": {
+    "type": "video",
+    "src": "/research/2406.19298.mp4",
+    "poster": "/research/2406.19298.jpg",
+    "width": 848,
+    "height": 320,
+    "alt": "A diffusion model separates a tabletop scene into four colored objects and recombines them to reconstruct the image.",
+    "source": "https://energy-based-model.github.io/decomp-diffusion/materials/figures/teaser_denoising.mp4"
   }
 }
