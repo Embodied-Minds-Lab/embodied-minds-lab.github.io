@@ -160,5 +160,18 @@
     "height": 320,
     "alt": "A diffusion model separates a tabletop scene into four colored objects and recombines them to reconstruct the image.",
     "source": "https://energy-based-model.github.io/decomp-diffusion/materials/figures/teaser_denoising.mp4"
+  },
+  "https://arxiv.org/abs/2407.06169": {
+    "type": "video",
+    "src": "/research/2407.06169.mp4",
+    "poster": "/research/2407.06169.jpg",
+    "width": 768,
+    "height": 432,
+    "alt": "Two KUKA arm simulations show different paths around the same obstacles to reach a pink target.",
+    "source": "https://energy-based-model.github.io/potential-motion-plan/",
+    "sources": [
+      "https://energy-based-model.github.io/potential-motion-plan/materials/kuka7d/pbd-6-600-morp1.mp4",
+      "https://energy-based-model.github.io/potential-motion-plan/materials/kuka7d/pbd-6-600-morp2.mp4"
+    ]
   }
 }
